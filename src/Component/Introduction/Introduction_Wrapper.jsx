@@ -2,7 +2,6 @@ import React, {memo, useRef} from 'react'
 import {Introduction_App, Introduction_Executable} from './Introduction_App.jsx'
 import {useVisibility} from "../../Hook/useVisibility/useVisibility.js";
 import {useDragAndResize} from "../../Hook/useDragAndResize/useDragAndResize.js";
-import {useDraggableComponent} from "../../Hook/useDragAndResize/useDraggableComponent.js";
 
 const MemorizedExecutable = memo(({onClick_Open}) => {
 
