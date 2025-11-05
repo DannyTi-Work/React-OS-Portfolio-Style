@@ -1,4 +1,4 @@
-import {useCallback} from "react";
+import { useCallback } from "react";
 
 // Focus Global Variable Function
 let zIndexCurrent = 0;      // Initialize Component (n)
@@ -27,5 +27,5 @@ export function FocusFunction(componentRef) {
         }
     }, [componentRef.current]);
 
-    return {onClick_Focus}
+    return { onClick_Focus }
 }

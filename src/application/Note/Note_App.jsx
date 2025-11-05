@@ -1,11 +1,11 @@
 import React, { forwardRef } from "react";
 
-
 import { FiX } from "react-icons/fi";
 import { FaWindowMinimize } from "react-icons/fa6";
 import { MdFullscreen } from "react-icons/md";
-import "./Note.css"
 
+import "./Note.css"
+import DB_Initialize from "../../db/DB_Initialize";
 const APPLICATION_NAME = "Note"
 
 export const Note_Executable = forwardRef(({ onClick_Open }, iconRef) => {
@@ -17,7 +17,7 @@ export const Note_Executable = forwardRef(({ onClick_Open }, iconRef) => {
             id="Note_Executable"
             className="Global_Executable_Setting"
             ref={iconRef}
-            onDoubleClick={onClick_Open}
+            onDoubleClick={() => { onClick_Open(); DB_Initialize() }}
         >
             <div id="Note_ImageIcon">
                 <img src={Note_Icon_Image} alt="Note Icon" />
@@ -51,11 +51,11 @@ export const Note_App = forwardRef(
                 {/* Display */}
                 <div className="Note_Display">
                     <div className="sidebar">
-
+                        //TODO: Get data function here
                     </div>
 
                     <div className="content">
-
+                        //TODO: Get data function here
                     </div>
                 </div>
             </div>
