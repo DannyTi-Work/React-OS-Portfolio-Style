@@ -35,7 +35,7 @@ export const Contact_App = forwardRef(
         // Contact Container
         <div
             id="Contact_App"
-            className="Global_App_Setting"
+            className="Global_Application_Setting"
             ref={appRef}
         >
 

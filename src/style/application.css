@@ -6,7 +6,7 @@
     --application-accent-hover-color: var(--color-blue-1);
 }
 
-.Global_App_Setting {
+.Global_Application_Setting {
     /* Border */
     --application-border-size: 4px solid;
     border: var(--application-border-size);
@@ -26,8 +26,10 @@
     left: 25%;
 
     /* Default Size */
-    width: 500px; min-width: 300px;
-    height: 500px; min-height: 300px;
+    width: 500px;
+    min-width: 300px;
+    height: 500px;
+    min-height: 300px;
 
     /* Default Font */
     color: white;
@@ -37,21 +39,21 @@
     display: flex;
     flex-direction: column;
 
-    /* == Resizer == */
+    /* == Resizer - DEBUG == */
     .resizer {
-        /*background-color: greenyellow;*/
+        /* background-color: greenyellow; */
     }
 
     .resizer:hover {
-        /*background-color: var(--application-border-color);*/
-        /*background-color: greenyellow;*/
+        /* background-color: var(--application-border-color); */
+        /* background-color: greenyellow; */
     }
 
     .resizer:active {
-        /*background-color: rgba(255, 0, 0, 0.8);*/
+        /* background-color: rgba(255, 0, 0, 0.8); */
     }
 
-    /* == Default App Title == */
+    /* == Default App Title Bar == */
     [class$="_Title"] {
         display: flex;
         justify-content: space-between;
@@ -70,7 +72,7 @@
 
         [class$="_Name"] {
             display: flex;
-            align-items: center;
+            align-items: left;
             justify-content: center;
             padding: 4px 8px;
 
@@ -101,8 +103,8 @@
 
                 background-color: transparent;
                 transition:
-                        background-color 200ms ease,
-                        transform 200ms ease;
+                    background-color 200ms ease,
+                    transform 200ms ease;
             }
 
             .action_minimize:hover {

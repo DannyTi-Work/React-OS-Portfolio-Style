@@ -34,7 +34,7 @@ export const Introduction_App = forwardRef(
         // Introduction Container
         <div
             id="Introduction_App"
-            className="Global_App_Setting"
+            className="Global_Application_Setting"
             ref={appRef}
         >
 

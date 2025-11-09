@@ -1,4 +1,4 @@
-.Global_App_Setting {
+.Global_Application_Setting {
     /* == Transition From Open, Close, Minimize and Maximize Action == */
     --transition-time-control-status: 150ms;
     --transition-time-state: 150ms;

@@ -11,7 +11,7 @@
     }
 }
 
-.Global_App_Setting {
+.Global_Application_Setting {
     /* Note App Font */
     color: white;
     font-family: var(--font-family-Consolas), sans-serif;

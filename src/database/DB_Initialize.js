@@ -72,8 +72,16 @@ export default function DB_Initialize() {
         console.groupEnd()
     }
 
-    addData("John Doe", "thanhan1100@gmail.com")
+    // addData("John Doe", "thanhan1100@gmail.com")
+    // readAllData()
+    readDataById(1)
+    updateData(1, {name: "DannyTi", email: "thanhan1100@gmail.com"})
 }
+
+/**
+ * All function below is an example of the basic function CRUD.
+ * Purpose of this is to demonstrate how IndexedDB work.
+ */
 
 function addData(name, email) {
     const request = indexedDB.open(DB_NAME, DB_VERSION)
@@ -100,14 +108,95 @@ function addData(name, email) {
     }
 }
 
-function getData(id) {
+function readAllData() {
     const request = indexedDB.open(DB_NAME, DB_VERSION)
 
     request.onsuccess = (event) => {
         const db = event.target.result;
-        const tx = db.transaction(DB_NAME, "readwrite")
+        const tx = db.transaction(DB_OBJECT_STORE, "readonly")
+        const objStore = tx.objectStore(DB_OBJECT_STORE)
+
+        const getRequest = objStore.getAll()
+
+        getRequest.onsuccess = () => {
+            if (getRequest.result) {
+                console.group(`Fetching All User Data: `)
+                console.log(getRequest.result);
+                console.groupEnd();
+            } else {
+                console.log(`No User Data In The Database`);
+            }
+        }
+
+        getRequest.onerror = (event) => {
+            console.group(`Error Retriveing User Data: `)
+            console.error(event.target.errorCode)
+            console.groupEnd()
+        }
+    }
+}
+
+function readDataById(id) {
+    const request = indexedDB.open(DB_NAME, DB_VERSION)
+
+    request.onsuccess = (event) => {
+        const db = event.target.result
+        const tx = db.transaction(DB_OBJECT_STORE, "readonly")
         const objStore = tx.objectStore(DB_OBJECT_STORE)
 
         const getRequest = objStore.get(id)
+
+        getRequest.onsuccess = () => {
+            // If the user is found...
+            if (getRequest.result) {
+                console.group(`User ID ${id} Found: `)
+                console.log(getRequest.result)
+                console.groupEnd()
+            }
+        }
+
+        getRequest.onerror = (event) => {
+            console.group(`Error Code: `)
+            console.error(event.target.errorCode)
+            console.groupEnd()
+        }
     }
+}
+
+function updateData(id, updateData) {
+    const request = indexedDB.open(DB_NAME, DB_VERSION)
+
+    request.onsuccess = (event) => {
+        const db = event.target.result;
+        const tx = db.transaction(DB_OBJECT_STORE, "readwrite")
+        const objStore = tx.objectStore(DB_OBJECT_STORE)
+
+        //* Get Request
+        const getRequest = objStore.get(id)
+        getRequest.onsuccess = (event) => {
+            const data = event.target.result;
+            console.group(`Before Updating User: `);
+            console.log({...data});
+            console.groupEnd();
+
+            //* Update Request
+            const updateRequest = objStore.put({id: id, ...updateData})
+            updateRequest.onsuccess = () => {
+                console.group(`After User Updated`)
+                console.log({id: id, ...updateData})
+                console.groupEnd()
+            }
+
+            updateRequest.onerror = (event) => {
+                console.group(`Update Failed`)
+                console.log(event.target.errorCode)
+                console.groupEnd()
+            }
+        }
+
+    }
+}
+
+function deleteData(id) {
+
 }

@@ -5,7 +5,6 @@ import { FaWindowMinimize } from "react-icons/fa6";
 import { MdFullscreen } from "react-icons/md";
 
 import "./Note.css"
-import DB_Initialize from "../../db/DB_Initialize";
 const APPLICATION_NAME = "Note"
 
 export const Note_Executable = forwardRef(({ onClick_Open }, iconRef) => {
@@ -17,7 +16,7 @@ export const Note_Executable = forwardRef(({ onClick_Open }, iconRef) => {
             id="Note_Executable"
             className="Global_Executable_Setting"
             ref={iconRef}
-            onDoubleClick={() => { onClick_Open(); DB_Initialize() }}
+            onDoubleClick={onClick_Open}
         >
             <div id="Note_ImageIcon">
                 <img src={Note_Icon_Image} alt="Note Icon" />
@@ -33,7 +32,7 @@ export const Note_App = forwardRef(
         return (
             <div
                 id="Note_App"
-                className="Global_App_Setting"
+                className="Global_Application_Setting"
                 ref={appRef}
             >
                 {/* Title */}

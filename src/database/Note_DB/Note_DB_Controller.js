@@ -2,8 +2,6 @@ const DB_NAME = "DannyOS_DB"
 let db;
 
 export default function Note_DB_Controller() {
-    let request = indexedDB.open(DB_NAME)
-
     //TODO: Initialize Note Database
     function Initialize_Note_DB() {
 

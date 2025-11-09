@@ -8,7 +8,7 @@ export function CloseFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, C
 
     const onClick_Close = useCallback(() => {
         const component = componentRef.current;
-        console.log(component)
+        // console.log(component)
         if (!component) return;
 
         component.setAttribute(CONTROL_STATUS_DATA, CONTROL_STATUS_CLOSE)
