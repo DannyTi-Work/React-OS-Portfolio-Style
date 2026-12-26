@@ -3,10 +3,10 @@ import {resizableApp} from "./Resize/ResizableApp.js";
 import {draggableApp} from "./Drag/DraggableApp.js";
 import {draggableIcon} from "./Drag/DraggableIcon.js";
 
-export function useDragAndResize(appRef, iconRef) {
+export function useDragAndResize(appRef, iconRef, appId) {
     const [name, setName] = useState("")
-    const {dimensions} = resizableApp(appRef)
-    const {position: appPosition} = draggableApp(appRef);
+    const {dimensions} = resizableApp(appRef, appId)
+    const {position: appPosition} = draggableApp(appRef, appId);
     const {position: iconPosition} = draggableIcon(iconRef);
 
     useEffect(() => {

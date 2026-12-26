@@ -50,15 +50,15 @@ If you like it, give me a **star** and feel free to clone.
 - [ ] Use PIN to access
 - [ ] On-screen sticky note containing PIN
 
-#### Taskbar (high priority)
+#### Taskbar
 **Left Side: The Start Menu**
-- [ ] List all apps in the "Start" menu
-- [ ] Open app from the listed "Start" menu
-- [ ] Focus app if already opened
+- [X] List all apps in the "Start" menu
+- [X] Open app from the listed "Start" menu
+- [X] Focus app if already opened
 
 **Middle: Taskbar Application**
-- [ ] Show apps already opened
-- [ ] Focus app when clicked in taskbar
+- [X] Show apps already opened
+- [X] Focus app when clicked in taskbar
 
 **Right Side: Date/Time and Calendar**
 - [ ] Fetch weather API base on location - need user location permission

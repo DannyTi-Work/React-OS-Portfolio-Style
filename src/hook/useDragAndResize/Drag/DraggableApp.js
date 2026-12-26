@@ -11,10 +11,10 @@ const CONTROL_DIMENSION_DATA = "app-control-dimension";
 const CONTROL_DIMENSION_ANIMATION = "STATE_TRANSITION";
 const CONTROL_DIMENSION_ORIGINAL = "ORIGINAL";
 
-export function draggableApp(componentRef) {
+export function draggableApp(componentRef, appId) {
     const [position, setPosition] = useState({x: 0, y: 0});
 
-    const {onClick_Focus, onClick_Maximize} = useControl(componentRef);
+    const {onClick_Focus, onClick_Maximize} = useControl(componentRef, appId);
     const {RectSetter, RectGetter} = useSaveRect()
     const {isMaximize} = MaximizeFunction();
 

@@ -11,7 +11,7 @@ export default function Introduction_Wrapper() {
         onClick_Close,
         onClick_Minimize,
         onClick_Maximize,
-    } = useWrapper();
+    } = useWrapper("Introduction");
 
     return (
         <>
