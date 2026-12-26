@@ -1,6 +1,6 @@
 # Note App — milestone spec
 
-> **Status:** Shipped in PR #1 (merge commit `4626465`, 2026-12-26). Verified locally with 82 Playwright checks. Live deploy pending Vercel relink (see `docs/DEVELOPMENT.md`).
+> **Status:** Shipped in PR #1 (merge commit `4626465`, 2026-12-26); live deploy verified 2026-12-26 at https://react-os-portfolio-style.vercel.app/ (see `docs/DEVELOPMENT.md`). Verified with Playwright checks locally and on the live site.
 
 Decisions from the grill-with-docs session (2026-12-26) plus the agreed flaw fixes and code-review fixes. Every item below was confirmed by the user.
 
@@ -42,7 +42,7 @@ Decisions from the grill-with-docs session (2026-12-26) plus the agreed flaw fix
 ## Technical notes
 
 - `react-markdown` dependency; tests in `tests/{note-full,note-edges,fixes}.spec.js`; CI/lint guardrails added in PR #3 (see `docs/DEVELOPMENT.md`).
-- Vercel link to `DannyTi-Work/React-OS-Portfolio-Style` still pending; check with `npm run smoke:live`.
+- Vercel live deploy verified 2026-12-26 on `main` (`16510df`, PR #7): https://react-os-portfolio-style.vercel.app/ serves the current build and `npm run smoke:live` passes.
 
 ## Open questions
 

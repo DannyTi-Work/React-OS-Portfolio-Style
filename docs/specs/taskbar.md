@@ -1,6 +1,6 @@
 # Taskbar — milestone spec
 
-> **Status:** Shipped in PR #2 (merge commit `9a03759`, 2026-12-26). Verified locally with 51 Taskbar checks + 82 Note regression checks. Live deploy pending Vercel relink (see `docs/DEVELOPMENT.md`).
+> **Status:** Shipped in PR #2 (merge commit `9a03759`, 2026-12-26). Verified locally with 51 Taskbar checks + 82 Note regression checks; live deploy verified 2026-12-26 at https://react-os-portfolio-style.vercel.app/ (see `docs/DEVELOPMENT.md`).
 >
 > **Amendment:** Middle Taskbar shows opened apps in the order they were turned on (first opened first), not the catalogue order. Closing an app removes its entry immediately; reopening appends it to the end.
 
@@ -10,7 +10,7 @@ Decisions from the grill-with-docs session (2026-12-26). All confirmed by the us
 
 - **Active project:** `react_os_portfolio_style`; branch `17-taskbar-application` (renamed from `taskbar` per user) created from `main` (`4626465`, Note app merged via PR #1).
 - **Priority lens:** visitor-ready portfolio first.
-- **Scope this milestone:** Taskbar only; new branch → PR → merge commit to `main`. Vercel live verification stays pending in `PENDING.md` until the user relinks Vercel (deferred).
+- **Scope this milestone:** Taskbar only; new branch → PR → merge commit to `main`. Vercel live verification was deferred at merge and completed 2026-12-26 once Vercel was connected (see `docs/DEVELOPMENT.md`).
 - **Size:** focused, mergeable increment.
 - **Definition of done:** build passes, Playwright checks cover Taskbar behavior, code review clean/no blocking findings, PR merged to `main`.
 

@@ -1,4 +1,4 @@
-const LIVE_URL = process.env.LIVE_URL || "https://os-portfolio-style.vercel.app/";
+const LIVE_URL = process.env.LIVE_URL || "https://react-os-portfolio-style.vercel.app/";
 const REQUIRED_MARKERS = ["DannyOS_Note_Draft", "Taskbar_Start_Menu", "No open applications"];
 const OLD_PLACEHOLDER = "Opened app will show here";
 
@@ -41,7 +41,7 @@ async function main() {
 
     if (failed) {
         throw new Error(
-            "Live site is NOT serving the current build. Relink Vercel to DannyTi-Work/React-OS-Portfolio-Style (see docs/DEVELOPMENT.md)."
+            "Live site is NOT serving the current build. Check the Vercel deployment for react-os-portfolio-style (see docs/DEVELOPMENT.md)."
         );
     }
 
