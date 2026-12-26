@@ -647,7 +647,7 @@ export const Note_App = forwardRef(
                                 )}
                             </div>
 
-                            <ul className="Note_List">
+                            <ul className="Note_List" tabIndex={0} aria-label="Notes list">
                                 {notes.map((note) => {
                                     const isActive = note.id === currentNoteId;
                                     const isChecked = selectedIds.includes(note.id);
@@ -720,7 +720,7 @@ export const Note_App = forwardRef(
                                 </div>
 
                                 {mode === "read" ? (
-                                    <div className="Note_Read">
+                                    <div className="Note_Read" tabIndex={0} role="region" aria-label="Note content">
                                         <h1 className="Note_Read_Heading">
                                             {currentNote.title || "Untitled"}
                                         </h1>

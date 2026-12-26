@@ -59,8 +59,13 @@
         background-color: rgba(255, 255, 255, 0.08);
     }
 
+    &:focus-visible {
+        outline: 2px solid var(--taskbar-accent-color);
+        outline-offset: -2px;
+    }
+
     &[aria-expanded="true"] {
-        background-color: rgba(182, 169, 25, 0.25);
+        background-color: color-mix(in srgb, var(--taskbar-accent-color) 25%, transparent);
     }
 
     .Taskbar_Logo_Display {
@@ -108,13 +113,13 @@
     background-color: rgba(0, 0, 0, 0.85);
     backdrop-filter: blur(10px);
     border: 2px solid var(--taskbar-accent-color);
-    box-shadow: 0 0 18px rgba(182, 169, 25, 0.45);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--taskbar-accent-color) 45%, transparent);
 }
 
 .Taskbar_Start_Menu_Heading {
     margin: 0;
     padding: 0.15em 0.35em 0.45em;
-    border-bottom: 1px solid rgba(182, 169, 25, 0.6);
+    border-bottom: 1px solid color-mix(in srgb, var(--taskbar-accent-color) 60%, transparent);
 
     font-family: var(--font-family-Stretch_Pro), sans-serif;
     font-size: var(--font-size-small);
@@ -157,11 +162,16 @@
         border-radius: 4px;
     }
 
-    &:hover,
-    &:focus-visible {
-        background-color: rgba(182, 169, 25, 0.22);
+    &:hover {
+        background-color: color-mix(in srgb, var(--taskbar-accent-color) 22%, transparent);
         border-color: var(--taskbar-accent-color);
-        outline: none;
+    }
+
+    &:focus-visible {
+        background-color: color-mix(in srgb, var(--taskbar-accent-color) 22%, transparent);
+        border-color: var(--taskbar-accent-color);
+        outline: 2px solid var(--taskbar-accent-color);
+        outline-offset: -2px;
     }
 }
 
@@ -221,17 +231,17 @@
 
     &:hover {
         background-color: rgba(255, 255, 255, 0.14);
-        border-color: rgba(182, 169, 25, 0.5);
+        border-color: color-mix(in srgb, var(--taskbar-accent-color) 50%, transparent);
     }
 
     &:focus-visible {
-        outline: 1px solid var(--taskbar-accent-color);
+        outline: 2px solid var(--taskbar-accent-color);
         outline-offset: -2px;
     }
 }
 
 .Taskbar_Application_Entry_Active {
-    background-color: rgba(182, 169, 25, 0.25);
+    background-color: color-mix(in srgb, var(--taskbar-accent-color) 25%, transparent);
     border-color: var(--taskbar-accent-color);
 }
 

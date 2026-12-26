@@ -80,7 +80,7 @@
     font-size: 0.95rem;
     color: white;
     background-color: transparent;
-    border: 1px solid var(--color-blue-5);
+    border: 1px solid var(--application-accent-color);
     padding: 0.35em 0.65em;
     cursor: pointer;
     user-select: none;
@@ -90,8 +90,8 @@
         opacity 150ms ease;
 
     &:hover:not(:disabled) {
-        background-color: var(--color-blue-4);
-        border-color: var(--color-blue-7);
+        background-color: var(--application-control-hover-bg);
+        border-color: var(--application-control-hover-border);
     }
 
     &:disabled {
@@ -128,7 +128,12 @@
 
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: var(--color-green-5) transparent;
+}
+
+.Note_List:focus-visible,
+.Note_Read:focus-visible {
+    outline: 2px solid var(--application-focus-ring-color);
+    outline-offset: -2px;
 }
 
 .Note_List_Item {
@@ -149,7 +154,7 @@
 
     &.Note_List_Item_Active {
         border-color: var(--color-green-5);
-        background-color: rgba(34, 183, 74, 0.16);
+        background-color: color-mix(in srgb, var(--color-green-5) 16%, transparent);
     }
 }
 
@@ -229,7 +234,7 @@
 .Note_Error {
     padding: 0.5em 0.8em;
     border-bottom: 1px solid var(--color-red-5);
-    background-color: rgba(187, 21, 39, 0.3);
+    background-color: color-mix(in srgb, var(--color-red-5) 30%, transparent);
     color: var(--color-white-9);
     font-size: 0.85rem;
 }
@@ -242,7 +247,6 @@
     padding: 1em 1.2em;
     line-height: 1.55;
     scrollbar-width: thin;
-    scrollbar-color: var(--color-yellow-5) transparent;
 
     .Note_Read_Heading {
         font-family: var(--font-family-Stretch_Pro), sans-serif;
@@ -285,7 +289,6 @@
     }
 
     a {
-        color: var(--color-blue-8);
         text-decoration: underline;
     }
 
@@ -302,6 +305,7 @@
         border: 1px solid var(--color-blue-4);
         background-color: rgba(0, 0, 0, 0.45);
         overflow-x: auto;
+        scrollbar-width: thin;
 
         code {
             padding: 0;
@@ -378,6 +382,7 @@
         border: 1px solid var(--color-yellow-4);
         background-color: rgba(0, 0, 0, 0.35);
         outline: none;
+        scrollbar-width: thin;
 
         &:focus {
             border-color: var(--color-yellow-7);

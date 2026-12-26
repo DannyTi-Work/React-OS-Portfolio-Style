@@ -16,10 +16,11 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
 
-    width: 78px;
-    height: 95px;
+    width: 104px;
+    height: 104px;
+    padding: 8px 12px;
     font-size: 14px;
 
     /* Default App Icon Position */
@@ -31,6 +32,9 @@
     color: white;
     cursor: default;
     user-select: none;
+    text-align: center;
+    line-height: 1.2;
+    font-family: var(--font-family-Consolas), sans-serif;
 
     /* Hover Animation */;
     transition: outline 100ms ease-out;
