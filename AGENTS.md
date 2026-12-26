@@ -9,9 +9,12 @@
 No test, typecheck, or formatter scripts. No CI workflows.
 
 ## Architecture — WebOS window pattern
-- Entry: `index.html` → `src/main.jsx` → `src/Desktop.jsx` (mounts `Taskbar` + `*_Wrapper`s).
+- Entry: `index.html` → `src/main.jsx` → `src/Desktop.jsx` (mounts `OSProvider`, `Taskbar` + `*_Wrapper`s).
+- Shell state: `src/context/OSContext.jsx` (`OSProvider` wraps Desktop) holds registered app controllers, ordered `openAppIds`, and `focusedAppId`. `src/application/applications.js` is the app catalogue (id, name, icon, fixed order) used by the Taskbar Start menu and middle entries.
 - New app MUST follow: `src/application/<Name>/X_Wrapper.jsx` + `X_App.jsx` + `X_Executable`. See `src/application/Note/Note_Wrapper.jsx`.
-- `X_Wrapper` MUST call `useWrapper()` from `src/hook/useWrapper/useWrapper.js`; it returns `{appRef, iconRef, isMounted, onClick_Open/Close/Minimize/Maximize/Focus}`. Render `X_Executable ref={iconRef}` always, `X_App ref={appRef}` only when `isMounted`.
+- `X_Wrapper` MUST call `useWrapper("<AppId>")` matching an entry in `applications.js`; it returns `{appRef, iconRef, isMounted, onClick_Open/Close/Minimize/Maximize/Focus}`. Render `X_Executable ref={iconRef}` always, `X_App ref={appRef}` only when `isMounted`. App ids are `"Introduction"`, `"Contact"`, `"Note"`.
+- `useWrapper` registers an `activate` controller per app (`closed/minimized → open/restore`, `open → focus`) and reports `isMounted` to `OSContext`; `useControl` reports focus (`reportAppFocused`) and clears it on minimize/close.
+- Taskbar (`src/application/Taskbar/Taskbar.jsx`): brand button toggles the Start menu (lists every app in `applications.js`; closes on app click, outside click, Escape); middle area lists opened apps in catalogue order with the focused app highlighted (`Taskbar_Application_Entry_Active`); clicking calls `activateApp(appId)`.
 - Window logic lives in `src/hook/`: `useWrapper` composes `useControl` + `useDragAndResize`. `useControl` drives visibility via `app-control-status` data attr (`OPEN/CLOSE/MINIMIZE`).
 - Styles: globals in `src/style/` + `Desktop.css`; per-app `<Name>.css` co-located (e.g. `Note.css`). No CSS Modules, no Tailwind.
 - Note persistence: `src/database/Note_DB/Note_DB_Controller.js` owns IndexedDB `DannyOS_DB` v2 (`notes` store keyed by autoIncrement `id`; `noteImages` store keyed by string `id` with a `noteId` index). A single welcome note is seeded in `onupgradeneeded` (oldVersion < 2); deleting all notes does not re-seed.
@@ -21,7 +24,8 @@ No test, typecheck, or formatter scripts. No CI workflows.
 
 ## Gotchas
 - No `vite.config.*` — Vite defaults apply.
-- `src/context/ThemeContext.jsx` is empty — do not import/use it.
+- `src/context/ThemeContext.jsx` is empty — do not import/use it. Use `src/context/OSContext.jsx` (`useOS`) for shell/app registry state instead; `useControl` requires `useOS`, so all wrappers must sit under `OSProvider`.
+- `useControl` is called in `useWrapper`, `DraggableApp`, and `ResizableApp` (each takes `appId`); focus listeners use one stable `onClick_Focus` callback so minimize/close remove the exact listener that open added.
 - `Note_DB_Controller.js` opens the DB lazily via a cached promise; `DB_Initialize.js` no longer exists. Seed/welcome logic lives in `onupgradeneeded`.
 - `.Global_Application_Setting` matches inner classes by suffix: `[class$="_Title"]`, `[class$="_Display"]`, `[class$="_Name"]`, `[class$="_Action"]`. Never end an inner class name with `_Title` or `_Display` (use e.g. `Note_Read_Heading`, `Note_List_Label`), and use `data-*` attributes for state modifiers (e.g. Note uses `data-sidebar-hidden="true"`) instead of appending another class that breaks the `_Display` suffix.
 - `react-markdown` v10: unknown URL schemes (like `note-image:`) are stripped by `defaultUrlTransform`; pass a custom `urlTransform` to preserve them.

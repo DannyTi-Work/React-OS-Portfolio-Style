@@ -8,7 +8,6 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    overflow: hidden;
     gap: 16px;
 
     /* Size */
@@ -26,7 +25,7 @@
     color: white;
 
     /* Background */
-    background-color: rgb(0, 0, 0, 0.2);
+    background-color: rgba(0, 0, 0, 0.2);
     backdrop-filter: blur(2em);
 
     /* User Drag */
@@ -39,13 +38,30 @@
     box-shadow: 0 0 10px 0 var(--taskbar-accent-color);
 }
 
-/* Logo */
+/* Start button / logo */
 .Taskbar_Logo_Container {
     /* Display */
     display: flex;
+    align-items: center;
     cursor: pointer;
-    overflow: hidden;
     min-width: max-content;
+    height: 100%;
+
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+
+    transition: background-color 150ms ease;
+
+    &:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+    }
+
+    &[aria-expanded="true"] {
+        background-color: rgba(182, 169, 25, 0.25);
+    }
 
     .Taskbar_Logo_Display {
         display: flex;
@@ -66,7 +82,7 @@
         }
     }
 
-    span {
+    .Taskbar_Brand_Name {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -76,6 +92,149 @@
     }
 }
 
+/* Start menu */
+.Taskbar_Start_Menu {
+    position: absolute;
+    left: 10px;
+    bottom: calc(100% + 10px);
+    z-index: 20;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    width: 230px;
+    padding: 0.65em;
+
+    background-color: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    border: 2px solid var(--taskbar-accent-color);
+    box-shadow: 0 0 18px rgba(182, 169, 25, 0.45);
+}
+
+.Taskbar_Start_Menu_Heading {
+    margin: 0;
+    padding: 0.15em 0.35em 0.45em;
+    border-bottom: 1px solid rgba(182, 169, 25, 0.6);
+
+    font-family: var(--font-family-Stretch_Pro), sans-serif;
+    font-size: var(--font-size-small);
+    color: var(--color-white-9);
+}
+
+.Taskbar_Start_Menu_List {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.35em;
+}
+
+.Taskbar_Start_Menu_Item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    padding: 0.45em 0.55em;
+
+    border: 1px solid transparent;
+    background: transparent;
+    color: white;
+    font: inherit;
+    font-size: var(--font-size-small);
+    text-align: left;
+    cursor: pointer;
+
+    transition:
+        background-color 120ms ease,
+        border-color 120ms ease;
+
+    img {
+        width: 28px;
+        height: 28px;
+        object-fit: cover;
+        border-radius: 4px;
+    }
+
+    &:hover,
+    &:focus-visible {
+        background-color: rgba(182, 169, 25, 0.22);
+        border-color: var(--taskbar-accent-color);
+        outline: none;
+    }
+}
+
+/* Middle: opened applications */
+.Taskbar_Applications {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0 0.5em;
+    overflow: hidden;
+}
+
+.Taskbar_Applications_Empty {
+    font-family: var(--font-family-Consolas), sans-serif;
+    font-size: var(--font-size-small);
+    color: var(--color-white-1);
+    opacity: 0.75;
+    white-space: nowrap;
+}
+
+.Taskbar_Application_Entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    max-width: 180px;
+    height: calc(100% - 12px);
+    padding: 0.2em 0.65em;
+
+    border: 1px solid transparent;
+    background-color: rgba(255, 255, 255, 0.04);
+    color: white;
+    font-family: var(--font-family-Consolas), sans-serif;
+    font-size: var(--font-size-small);
+    cursor: pointer;
+
+    transition:
+        background-color 120ms ease,
+        border-color 120ms ease;
+
+    img {
+        width: 22px;
+        height: 22px;
+        object-fit: cover;
+        border-radius: 4px;
+        flex-shrink: 0;
+    }
+
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &:hover {
+        background-color: rgba(255, 255, 255, 0.14);
+        border-color: rgba(182, 169, 25, 0.5);
+    }
+
+    &:focus-visible {
+        outline: 1px solid var(--taskbar-accent-color);
+        outline-offset: -2px;
+    }
+}
+
+.Taskbar_Application_Entry_Active {
+    background-color: rgba(182, 169, 25, 0.25);
+    border-color: var(--taskbar-accent-color);
+}
+
 /* Date and Time */
 .Taskbar_DateTime_Container {
     display: flex;
@@ -83,6 +242,7 @@
     justify-content: center;
     align-items: center;
     gap: 3px;
+    flex-shrink: 0;
 
     cursor: pointer;
 

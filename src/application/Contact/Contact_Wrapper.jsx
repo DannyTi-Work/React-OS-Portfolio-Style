@@ -11,7 +11,7 @@ export default function Contact_Wrapper() {
         onClick_Close,
         onClick_Minimize,
         onClick_Maximize,
-    } = useWrapper();
+    } = useWrapper("Contact");
 
     return (
         <>

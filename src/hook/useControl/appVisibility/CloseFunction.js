@@ -1,14 +1,11 @@
 import { useCallback } from "react";
 import { useSaveRect } from "../../useSaveRect/useSaveRect.js";
-import { FocusFunction } from "../onFocus/FocusFunction.js";
 
-export function CloseFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_CLOSE) {
+export function CloseFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_CLOSE, onClick_Focus) {
     const { RectSetter } = useSaveRect();
-    const { onClick_Focus } = FocusFunction(componentRef)
 
     const onClick_Close = useCallback(() => {
         const component = componentRef.current;
-        // console.log(component)
         if (!component) return;
 
         component.setAttribute(CONTROL_STATUS_DATA, CONTROL_STATUS_CLOSE)
@@ -17,7 +14,7 @@ export function CloseFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, C
 
         // Limit delayed timing for all animation no longer than 300ms
         setTimeout(() => setIsMounted(false), 300);
-    }, [componentRef]);
+    }, [componentRef, onClick_Focus, RectSetter, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_CLOSE]);
 
     return { onClick_Close }
 }

@@ -1,10 +1,6 @@
 import {useCallback} from "react";
-import {useSaveRect} from "../../useSaveRect/useSaveRect.js";
-import {FocusFunction} from "../onFocus/FocusFunction.js";
 
-export function MinimizeFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_MINIMIZE) {
-    const {onClick_Focus} = FocusFunction(componentRef);
-
+export function MinimizeFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_MINIMIZE, onClick_Focus) {
     const onClick_Minimize = useCallback(() => {
         const component = componentRef.current;
         if (!component) return;
@@ -13,7 +9,7 @@ export function MinimizeFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA
         component.setAttribute(CONTROL_STATUS_DATA, CONTROL_STATUS_MINIMIZE)
         component.removeEventListener("mousedown", onClick_Focus)
 
-    }, [componentRef.current])
+    }, [componentRef, onClick_Focus, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_MINIMIZE])
 
     return {onClick_Minimize}
 }

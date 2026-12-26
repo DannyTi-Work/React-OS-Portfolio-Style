@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { clampComponentRect } from "../useSaveRect/useSaveRect.js";
+import { useCallback, useState } from "react";
+import { useOS } from "../../context/OSContext.jsx";
 
 import { FocusFunction } from "./onFocus/FocusFunction.js";
 import { MaximizeFunction } from "./appDimension/MaximizeFunction.js";
@@ -15,32 +15,41 @@ const CONTROL_STATUS_MINIMIZE = "MINIMIZE";
 
 /**
  * Define value from an application
- * 
- * @param {Element} componentRef 
- * @returns 
+ *
+ * @param {Element} componentRef
+ * @param {string} appId
+ * @returns
  */
-export function useControl(componentRef) {
+export function useControl(componentRef, appId) {
     const [isMounted, setIsMounted] = useState(false);
+    const { reportAppFocused, clearFocusedApp } = useOS();
+
+    const onFocus = useCallback(() => {
+        if (appId != null) reportAppFocused(appId);
+    }, [appId, reportAppFocused]);
 
     // Control Function
-    const { onClick_Focus } = FocusFunction(componentRef);
+    const { onClick_Focus } = FocusFunction(componentRef, onFocus);
     const { onClick_Maximize } = MaximizeFunction(componentRef);
-    const { onClick_Open } = OpenFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_OPEN)
-    const { onClick_Close } = CloseFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_CLOSE)
-    const { onClick_Minimize } = MinimizeFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_MINIMIZE)
+    const { onClick_Open } = OpenFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_OPEN, onClick_Focus)
+    const { onClick_Close } = CloseFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_CLOSE, onClick_Focus)
+    const { onClick_Minimize } = MinimizeFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_MINIMIZE, onClick_Focus)
 
-    // Keep an open window's inline dimensions inside the current viewport/taskbar
-    useEffect(() => {
-        const handleResize = () => clampComponentRect(componentRef);
-        window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
-    }, [componentRef]);
+    const handleClose = useCallback((...args) => {
+        if (appId != null) clearFocusedApp(appId);
+        onClick_Close(...args);
+    }, [appId, clearFocusedApp, onClick_Close]);
+
+    const handleMinimize = useCallback((...args) => {
+        if (appId != null) clearFocusedApp(appId);
+        onClick_Minimize(...args);
+    }, [appId, clearFocusedApp, onClick_Minimize]);
 
     return {
         isMounted,
         onClick_Open,
-        onClick_Close,
-        onClick_Minimize,
+        onClick_Close: handleClose,
+        onClick_Minimize: handleMinimize,
         onClick_Maximize,
         onClick_Focus
     };
