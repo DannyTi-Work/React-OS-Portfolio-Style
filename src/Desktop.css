@@ -9,13 +9,14 @@
     overflow: hidden;
 }
 
-.Desktop-Container {
+#Desktop_Container {
     width: 100vw;
     height: 100vh;
     z-index: 0;
 
+    /* Desktop Background */
     background-color: black;
-    background-image: url(../public/Assets/Image/Backgrounds/ARC_1080P.png);
+    background-image: url(/Assets/Image/Backgrounds/ARC_1080P.png);
     background-size: cover;
 }
 

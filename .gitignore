@@ -139,3 +139,5 @@ dist
 ./src/TEMP
 .idea/
 idea/workspace.xml
+# AI memory (local-only context, not tracked)
+.ai-memory/

@@ -1,9 +1,9 @@
 # My Portfolio Page Source Code
 
 Hi I'm Danny, welcome to the source code of my website.  
-If you like it, give me a **star** and feel free to copy my code.
+If you like it, give me a **star** and feel free to clone.
 
-## 💡 Ideal
+## 💡 Ideal 
 - Pokédex Search App, use PokeAPI
 - Game, something easy like:
    - Snake
@@ -14,14 +14,14 @@ If you like it, give me a **star** and feel free to copy my code.
 
 ## ✅ Todo List
 
-### OS Core Function
+### 🔧 OS Core Function
 
-#### Draggable and Resizable Function
+#### Draggable and Resizable Function (high priority)
 - [X] Draggable Component
 - [X] Draggable Icon
 - [X] Resizable Component
 
-#### Controls Function
+#### Controls Function (high priority)
 - [X] Open Function
 - [X] Close Function
 - [X] Minimize Function
@@ -36,20 +36,21 @@ If you like it, give me a **star** and feel free to copy my code.
 - [ ] Popup Component (this is hard...)
    - [ ] Create new window when user clicks on the image
 
-#### Notification Toast
-- [ ] Toast Success – on changing something?
-- [ ] Toast Failed – maybe failed API fetch?
-- [ ] Toast Warning – if something breaks...
+#### Notification Toast (cosmetic - low priority)
+- [ ] Success Toast
+- [ ] Failed Toast 
+- [ ] Warning Toast – if something breaks...
+- [ ] Debug Toast - for development...
 
-#### Boot up Animation
+#### Boot up Animation (cosmetic - low priority)
 - [ ] Wait for images to load (use async/await)
 - [ ] Wait for functions to load (maybe redundant)
 
-#### Login Screen
+#### Login Screen (cosmetic - low priority)
 - [ ] Use PIN to access
 - [ ] On-screen sticky note containing PIN
 
-#### Taskbar
+#### Taskbar (high priority)
 **Left Side: The Start Menu**
 - [ ] List all apps in the "Start" menu
 - [ ] Open app from the listed "Start" menu
@@ -60,8 +61,8 @@ If you like it, give me a **star** and feel free to copy my code.
 - [ ] Focus app when clicked in taskbar
 
 **Right Side: Date/Time and Calendar**
-- [ ] Fetch weather API
-- [ ] Maybe show weather in the menu?
+- [ ] Fetch weather API base on location - need user location permission
+- [ ] Show weather menu popup when click
 
 ### 💽 Application
 
@@ -72,17 +73,24 @@ If you like it, give me a **star** and feel free to copy my code.
 - [X] LinkedIn Page
 - [X] Discord Username
 
-#### Note 
-**Side Bar (Scale 1/4): List Note**
-- [ ] Title, Time and Date
-- [ ] Highlight current note
-- [ ] Minimize sidebar
-- [ ] Sidebar menu to create note
-- [ ] Sidebar menu to delete multiple/selected notes
+#### Note ✔
+**Main Function**
+- [X] Create database using IndexedDB
+   - [X] When database is empty, initialize database with default note
+- [X] Create basic CRUD function
+
+**Left Side (Scale 1/4): List Note**
+- [X] Title, Date and Time
+- [X] Highlight current note
+- [X] Minimize sidebar
+- [X] Sidebar menu to create note
+- [X] Sidebar menu to delete multiple/selected notes
 
 **Right Side (Scale 3/4): Content Note**
-- [ ] Edit content note
-- [ ] Upload picture based on location (needs more research)
+- [X] Edit content note
+   - [X] A button for switching between Edit mode and Read mode
+- [X] Use `react-markdown` to display note element
+- [X] Upload picture from device (stored in IndexedDB)
 
 #### This Project Timeline
 - [ ] Show Ideal/Todo list (Get README.md from this project)
