@@ -23,11 +23,11 @@
         top: 25%;
         left: 20%;
 
-        /* Note App Size */
+        /* Note App Size: keep the bottom above the Taskbar on shorter screens */
         width: 800px;
         min-width: 720px;
-        height: 700px;
-        min-height: 500px;
+        height: min(700px, calc(75vh - 56px));
+        min-height: min(500px, calc(75vh - 56px));
     }
 
     [class$="_Title"] [class$="_Action"] .action_sidebar:hover {

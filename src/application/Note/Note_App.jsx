@@ -13,6 +13,7 @@ import {
     deleteNotes,
     addNoteImage,
     getNoteImages,
+    cleanupOrphanImages,
 } from "../../database/Note_DB/Note_DB_Controller.js";
 
 import "./Note.css";
@@ -32,6 +33,63 @@ function noteUrlTransform(url) {
         return url;
     }
     return defaultUrlTransform(url);
+}
+
+const NOTE_DRAFT_KEY = "DannyOS_Note_Draft";
+
+function readNoteDraft() {
+    try {
+        const raw = window.localStorage.getItem(NOTE_DRAFT_KEY);
+        if (!raw) return null;
+        const draft = JSON.parse(raw);
+        if (
+            draft &&
+            draft.noteId != null &&
+            typeof draft.title === "string" &&
+            typeof draft.content === "string"
+        ) {
+            return draft;
+        }
+    } catch (error) {
+        console.error("Failed to read note draft:", error);
+    }
+    return null;
+}
+
+function writeNoteDraft(note) {
+    try {
+        window.localStorage.setItem(
+            NOTE_DRAFT_KEY,
+            JSON.stringify({
+                noteId: note.id,
+                title: note.title ?? "",
+                content: note.content ?? "",
+                savedAt: Date.now(),
+            })
+        );
+    } catch (error) {
+        console.error("Failed to write note draft:", error);
+    }
+}
+
+function clearNoteDraft() {
+    try {
+        window.localStorage.removeItem(NOTE_DRAFT_KEY);
+    } catch (error) {
+        console.error("Failed to clear note draft:", error);
+    }
+}
+
+function clearNoteDraftIfSaved(savedNote) {
+    const draft = readNoteDraft();
+    if (!draft) return;
+    if (
+        draft.noteId === savedNote.id &&
+        draft.title === (savedNote.title ?? "") &&
+        draft.content === (savedNote.content ?? "")
+    ) {
+        clearNoteDraft();
+    }
 }
 
 export const Note_Executable = forwardRef(({ onClick_Open }, iconRef) => {
@@ -99,6 +157,7 @@ export const Note_App = forwardRef(
                     )
                     .sort((a, b) => b.updatedAt - a.updatedAt)
             );
+            clearNoteDraftIfSaved(savedNote);
         }, [applyNotes]);
 
         const flushPending = useCallback(async (noteId) => {
@@ -106,6 +165,20 @@ export const Note_App = forwardRef(
             if (!saveTimersRef.current.has(noteId)) return;
             await persistNote(noteId);
         }, [persistNote]);
+
+        const flushAllPending = useCallback(() => {
+            const timers = saveTimersRef.current;
+            for (const [noteId, timer] of timers) {
+                clearTimeout(timer);
+                const note = notesRef.current.find((item) => item.id === noteId);
+                if (note) {
+                    updateNote({ ...note, updatedAt: Date.now() }).catch((error) =>
+                        console.error("Failed to flush note:", error)
+                    );
+                }
+            }
+            timers.clear();
+        }, []);
 
         const reportError = useCallback((message, error) => {
             console.error(message, error);
@@ -132,13 +205,40 @@ export const Note_App = forwardRef(
             [notes, currentNoteId]
         );
 
-        // Load notes when the window opens
+        // Load notes when the window opens; restore any unsaved draft left by a reload
         useEffect(() => {
             let cancelled = false;
             setIsLoading(true);
 
-            getAllNotes()
-                .then((loadedNotes) => {
+            (async () => {
+                try {
+                    let loadedNotes = await getAllNotes();
+                    const draft = readNoteDraft();
+
+                    if (draft) {
+                        const draftIndex = loadedNotes.findIndex((note) => note.id === draft.noteId);
+                        if (draftIndex >= 0) {
+                            const existing = loadedNotes[draftIndex];
+                            if (existing.title !== draft.title || existing.content !== draft.content) {
+                                const restored = {
+                                    ...existing,
+                                    title: draft.title,
+                                    content: draft.content,
+                                    updatedAt: Date.now(),
+                                };
+                                try {
+                                    await updateNote(restored);
+                                } catch (error) {
+                                    console.error("Failed to restore note draft:", error);
+                                }
+                                loadedNotes = loadedNotes
+                                    .map((note, index) => (index === draftIndex ? restored : note))
+                                    .sort((a, b) => b.updatedAt - a.updatedAt);
+                            }
+                        }
+                        clearNoteDraft();
+                    }
+
                     if (cancelled) return;
                     notesRef.current = loadedNotes;
                     setNotes(loadedNotes);
@@ -147,34 +247,45 @@ export const Note_App = forwardRef(
                         setMode("read");
                     }
                     setIsLoading(false);
-                })
-                .catch((error) => {
+                } catch (error) {
                     if (cancelled) return;
                     reportError("Could not load notes from browser storage.", error);
                     setIsLoading(false);
-                });
+                }
+            })();
 
             return () => {
                 cancelled = true;
             };
         }, [reportError]);
 
+        // Sweep only old orphan images when the window opens; never on auto-save
+        useEffect(() => {
+            cleanupOrphanImages().catch((error) =>
+                console.error("Failed to clean up orphaned images:", error)
+            );
+        }, []);
+
         // Flush pending edits if the window unmounts mid-debounce
         useEffect(() => {
-            const timers = saveTimersRef.current;
-            return () => {
-                for (const [noteId, timer] of timers) {
-                    clearTimeout(timer);
-                    const note = notesRef.current.find((item) => item.id === noteId);
-                    if (note) {
-                        updateNote({ ...note, updatedAt: Date.now() }).catch((error) =>
-                            console.error("Failed to flush note on close:", error)
-                        );
-                    }
-                }
-                timers.clear();
+            return () => flushAllPending();
+        }, [flushAllPending]);
+
+        // Flush pending edits if the page is reloaded, closed, or hidden mid-debounce
+        useEffect(() => {
+            const handleVisibilityChange = () => {
+                if (document.visibilityState === "hidden") flushAllPending();
             };
-        }, []);
+            const handlePageHide = () => flushAllPending();
+
+            document.addEventListener("visibilitychange", handleVisibilityChange);
+            window.addEventListener("pagehide", handlePageHide);
+
+            return () => {
+                document.removeEventListener("visibilitychange", handleVisibilityChange);
+                window.removeEventListener("pagehide", handlePageHide);
+            };
+        }, [flushAllPending]);
 
         // Load and revoke object URLs for the selected note's images
         useEffect(() => {
@@ -235,6 +346,26 @@ export const Note_App = forwardRef(
 
         const handleCreateNote = async () => {
             setErrorMessage("");
+            const current = notesRef.current.find((note) => note.id === currentNoteId);
+            const isUntouchedBlank =
+                current != null &&
+                (current.title === "" || current.title === "Untitled") &&
+                (current.content ?? "").trim() === "";
+
+            // Reuse an untouched blank note instead of stacking "Untitled" notes
+            if (isUntouchedBlank) {
+                setIsSelecting(false);
+                setSelectedIds([]);
+                if (mode === "edit") {
+                    titleInputRef.current?.focus();
+                    titleInputRef.current?.select();
+                } else {
+                    focusTitleRef.current = true;
+                    setMode("edit");
+                }
+                return;
+            }
+
             try {
                 if (currentNoteId != null) {
                     await flushPending(currentNoteId);
@@ -259,6 +390,8 @@ export const Note_App = forwardRef(
             applyNotes((prev) =>
                 prev.map((note) => (note.id === currentNoteId ? { ...note, title: value } : note))
             );
+            const updated = notesRef.current.find((note) => note.id === currentNoteId);
+            if (updated) writeNoteDraft(updated);
             scheduleSave(currentNoteId);
         };
 
@@ -268,7 +401,16 @@ export const Note_App = forwardRef(
             applyNotes((prev) =>
                 prev.map((note) => (note.id === currentNoteId ? { ...note, content: value } : note))
             );
+            const updated = notesRef.current.find((note) => note.id === currentNoteId);
+            if (updated) writeNoteDraft(updated);
             scheduleSave(currentNoteId);
+        };
+
+        const handleEditBlur = () => {
+            if (currentNoteId == null) return;
+            flushPending(currentNoteId).catch((error) =>
+                reportError("Could not save this note.", error)
+            );
         };
 
         const handleToggleMode = async () => {
@@ -328,6 +470,8 @@ export const Note_App = forwardRef(
                         note.id === noteId ? { ...note, content: newContent } : note
                     )
                 );
+                const updatedNote = notesRef.current.find((note) => note.id === noteId);
+                if (updatedNote) writeNoteDraft(updatedNote);
                 setImagesVersion((version) => version + 1);
 
                 await persistNote(noteId);
@@ -340,7 +484,7 @@ export const Note_App = forwardRef(
                     }
                 });
             } catch (error) {
-                reportError("Could not add that image. Only image files can be added.", error);
+                reportError(error instanceof Error && error.message ? error.message : "Could not add that image.", error);
             } finally {
                 setIsUploading(false);
             }
@@ -382,6 +526,10 @@ export const Note_App = forwardRef(
                     saveTimersRef.current.delete(id);
                 }
             });
+            const draft = readNoteDraft();
+            if (draft && ids.includes(draft.noteId)) {
+                clearNoteDraft();
+            }
 
             try {
                 await deleteNotes(ids);
@@ -593,6 +741,7 @@ export const Note_App = forwardRef(
                                             className="Note_Title_Input"
                                             value={currentNote.title}
                                             onChange={handleTitleChange}
+                                            onBlur={handleEditBlur}
                                             placeholder="Untitled"
                                             aria-label="Note title"
                                         />
@@ -601,6 +750,7 @@ export const Note_App = forwardRef(
                                             className="Note_Content_Input"
                                             value={currentNote.content}
                                             onChange={handleContentChange}
+                                            onBlur={handleEditBlur}
                                             placeholder="Write your note in markdown..."
                                             aria-label="Note content"
                                         />

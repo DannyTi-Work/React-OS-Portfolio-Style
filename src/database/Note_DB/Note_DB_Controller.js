@@ -4,6 +4,9 @@ const NOTES_STORE = "notes";
 const IMAGES_STORE = "noteImages";
 const LEGACY_DEMO_STORE = "TestUser";
 
+export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+export const ORPHAN_IMAGE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
 const WELCOME_NOTE_CONTENT = `Welcome to my **Note** app!
 
 Everything you write here is saved in your browser (IndexedDB), so your notes are still here when you close the window or refresh the page.
@@ -136,22 +139,42 @@ export async function createNote() {
     return { id, ...note };
 }
 
-async function removeUnreferencedImages(db, noteId, content) {
-    const referencedIds = extractImageIds(content || "");
+/**
+ * Delete images whose note no longer exists or whose markdown stopped
+ * referencing them, but only after a grace period. Auto-save must never
+ * destroy an image just because it was temporarily cut from the content.
+ */
+export async function cleanupOrphanImages(maxAgeMs = ORPHAN_IMAGE_MAX_AGE_MS) {
+    const db = await openDB();
 
-    const readTx = db.transaction(IMAGES_STORE, "readonly");
-    const imageIds = await requestToPromise(
-        readTx.objectStore(IMAGES_STORE).index("noteId").getAllKeys(noteId)
+    const notesTx = db.transaction(NOTES_STORE, "readonly");
+    const notes = await requestToPromise(notesTx.objectStore(NOTES_STORE).getAll());
+    const referencedByNote = new Map(
+        notes.map((note) => [note.id, extractImageIds(note.content || "")])
     );
 
-    const staleIds = imageIds.filter((imageId) => !referencedIds.has(imageId));
-    if (staleIds.length === 0) return;
+    const imagesTx = db.transaction(IMAGES_STORE, "readonly");
+    const images = await requestToPromise(imagesTx.objectStore(IMAGES_STORE).getAll());
+    const now = Date.now();
+
+    const staleIds = images
+        .filter((image) => {
+            const createdAt = image.createdAt ?? 0;
+            if (now - createdAt <= maxAgeMs) return false;
+            const referenced = referencedByNote.get(image.noteId);
+            return !referenced || !referenced.has(image.id);
+        })
+        .map((image) => image.id);
+
+    if (staleIds.length === 0) return 0;
 
     const writeTx = db.transaction(IMAGES_STORE, "readwrite");
     const done = transactionDone(writeTx);
     const imagesStore = writeTx.objectStore(IMAGES_STORE);
     staleIds.forEach((imageId) => imagesStore.delete(imageId));
     await done;
+
+    return staleIds.length;
 }
 
 export async function updateNote(note) {
@@ -160,8 +183,6 @@ export async function updateNote(note) {
     const done = transactionDone(tx);
     tx.objectStore(NOTES_STORE).put(note);
     await done;
-
-    await removeUnreferencedImages(db, note.id, note.content);
     return note;
 }
 
@@ -188,7 +209,10 @@ export async function deleteNotes(noteIds) {
 
 export async function addNoteImage(noteId, file) {
     if (!file || !file.type || !file.type.startsWith("image/")) {
-        throw new Error("Only image files can be added");
+        throw new Error("Only image files can be added.");
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+        throw new Error("Images must be 10 MB or smaller.");
     }
 
     const db = await openDB();
@@ -201,10 +225,14 @@ export async function addNoteImage(noteId, file) {
         createdAt: Date.now(),
     };
 
-    const tx = db.transaction(IMAGES_STORE, "readwrite");
-    const done = transactionDone(tx);
-    tx.objectStore(IMAGES_STORE).put(record);
-    await done;
+    try {
+        const tx = db.transaction(IMAGES_STORE, "readwrite");
+        const done = transactionDone(tx);
+        tx.objectStore(IMAGES_STORE).put(record);
+        await done;
+    } catch (error) {
+        throw new Error("Could not store the image. Browser storage may be full.", { cause: error });
+    }
 
     return record;
 }
