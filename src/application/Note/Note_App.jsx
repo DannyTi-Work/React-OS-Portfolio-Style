@@ -562,7 +562,7 @@ export const Note_App = forwardRef(
         };
 
         const markdownComponents = useMemo(() => ({
-            img: ({ node, src, alt }) => {
+            img: ({ src, alt }) => {
                 const match = typeof src === "string" ? src.match(/^note-image:(.+)$/) : null;
                 if (match) {
                     const url = imageUrls[match[1]];

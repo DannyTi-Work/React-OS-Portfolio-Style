@@ -141,3 +141,8 @@ dist
 idea/workspace.xml
 # AI memory (local-only context, not tracked)
 .ai-memory/
+
+# Playwright output
+test-results/
+playwright-report/
+blob-report/
