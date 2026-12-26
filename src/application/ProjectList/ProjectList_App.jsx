@@ -6,7 +6,7 @@ import { MdFullscreen } from "react-icons/md";
 
 import { APPLICATIONS } from "../applications.js";
 import { formatDateTime } from "../../util/formatDateTime.js";
-import { buildSkillList, loadProjectList } from "./projectListData.js";
+import { buildSkillList, loadProjectList, toExternalUrl } from "./projectListData.js";
 import "./ProjectList.css";
 
 const PROJECT_LIST_APP = APPLICATIONS.find((application) => application.id === "ProjectList");
@@ -26,12 +26,6 @@ function formatUpdated(value) {
     if (!value) return "Unknown";
     const [date] = formatDateTime(value);
     return date === "Invalid Date" ? "Unknown" : date;
-}
-
-function toExternalUrl(value) {
-    const trimmed = String(value ?? "").trim();
-    if (!trimmed) return "";
-    return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 }
 
 export const ProjectList_Executable = forwardRef(({ onClick_Open }, iconRef) => {
@@ -176,13 +170,13 @@ export const ProjectList_App = forwardRef(
                         </div>
                     </div>
 
-                    {activeTab === "projects" ? (
-                        <section
-                            id="ProjectList_Panel_Projects"
-                            className="ProjectList_Panel"
-                            role="tabpanel"
-                            aria-labelledby="ProjectList_Tab_Projects"
-                        >
+                    <section
+                        id="ProjectList_Panel_Projects"
+                        className="ProjectList_Panel"
+                        role="tabpanel"
+                        aria-labelledby="ProjectList_Tab_Projects"
+                        hidden={activeTab !== "projects"}
+                    >
                             <div
                                 className="ProjectList_Scroll"
                                 role="region"
@@ -202,6 +196,7 @@ export const ProjectList_App = forwardRef(
                                 ) : (
                                     <div className="ProjectList_Projects_Grid">
                                         {projects.map((project) => {
+                                            const githubUrl = toExternalUrl(project.url);
                                             const homepage = toExternalUrl(project.homepage);
                                             return (
                                                 <article
@@ -251,15 +246,17 @@ export const ProjectList_App = forwardRef(
                                                     </dl>
 
                                                     <div className="ProjectList_Project_Links">
-                                                        <a
-                                                            className="ProjectList_Link"
-                                                            data-link="github"
-                                                            href={project.url}
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                        >
-                                                            GitHub
-                                                        </a>
+                                                        {githubUrl && (
+                                                            <a
+                                                                className="ProjectList_Link"
+                                                                data-link="github"
+                                                                href={githubUrl}
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                            >
+                                                                GitHub
+                                                            </a>
+                                                        )}
                                                         {homepage && (
                                                             <a
                                                                 className="ProjectList_Link"
@@ -278,14 +275,15 @@ export const ProjectList_App = forwardRef(
                                     </div>
                                 )}
                             </div>
-                        </section>
-                    ) : (
-                        <section
-                            id="ProjectList_Panel_Skills"
-                            className="ProjectList_Panel"
-                            role="tabpanel"
-                            aria-labelledby="ProjectList_Tab_Skills"
-                        >
+                    </section>
+
+                    <section
+                        id="ProjectList_Panel_Skills"
+                        className="ProjectList_Panel"
+                        role="tabpanel"
+                        aria-labelledby="ProjectList_Tab_Skills"
+                        hidden={activeTab !== "skills"}
+                    >
                             <div
                                 className="ProjectList_Scroll"
                                 role="region"
@@ -328,8 +326,7 @@ export const ProjectList_App = forwardRef(
                                     </ol>
                                 )}
                             </div>
-                        </section>
-                    )}
+                    </section>
                 </div>
             </div>
         );

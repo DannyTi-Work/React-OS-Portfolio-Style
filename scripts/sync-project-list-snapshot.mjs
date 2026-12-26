@@ -10,10 +10,23 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const repos = ghApiJson("user/repos?per_page=100&affiliation=owner&sort=updated")
+const viewer = ghApiJson("user");
+if (viewer.login !== GITHUB_OWNER) {
+    throw new Error(`Authenticated gh account is ${viewer.login}, expected ${GITHUB_OWNER}`);
+}
+
+const rawRepos = [];
+for (let page = 1; ; page += 1) {
+    const batch = ghApiJson(`user/repos?per_page=100&affiliation=owner&sort=updated&page=${page}`);
+    if (!Array.isArray(batch)) throw new Error("Unexpected repositories response from gh api");
+    rawRepos.push(...batch);
+    if (batch.length < 100) break;
+}
+
+const repos = rawRepos
     .filter((repo) => repo && !repo.fork)
     .map((repo) => {
-        const languages = ghApiJson(`repos/${GITHUB_OWNER}/${repo.name}/languages`);
+        const languages = ghApiJson(`repos/${repo.full_name}/languages`);
         return normalizeProject(repo, languages);
     });
 

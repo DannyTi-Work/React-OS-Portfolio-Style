@@ -15,6 +15,14 @@ export function getLanguagesApiUrl(repoName) {
     return `${GITHUB_API_BASE}/repos/${GITHUB_OWNER}/${encodeURIComponent(repoName)}/languages`;
 }
 
+export function toExternalUrl(value) {
+    const trimmed = String(value ?? "").trim();
+    if (!trimmed) return "";
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return "";
+    return `https://${trimmed}`;
+}
+
 async function fetchWithTimeout(url, options = {}) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), LIVE_TIMEOUT_MS);
@@ -40,7 +48,7 @@ export function normalizeLanguages(languages, primaryLanguage) {
         .map(([name, bytes]) => ({
             name,
             bytes,
-            share: Number(((bytes / totalBytes) * 100).toFixed(2)),
+            share: (bytes / totalBytes) * 100,
         }))
         .sort((a, b) => b.bytes - a.bytes || a.name.localeCompare(b.name));
 }
@@ -52,8 +60,8 @@ export function normalizeProject(repo, languages = {}) {
     return {
         name: repo.name,
         description: repo.description || PROJECT_DESCRIPTION_OVERRIDES[repo.name] || "No description provided.",
-        url: repo.html_url || `https://github.com/${GITHUB_OWNER}/${repo.name}`,
-        homepage: repo.homepage || "",
+        url: toExternalUrl(repo.html_url) || `https://github.com/${GITHUB_OWNER}/${repo.name}`,
+        homepage: toExternalUrl(repo.homepage),
         language: repo.language || normalizedLanguages[0]?.name || "Other",
         languages: normalizedLanguages,
         stars: Number.isFinite(repo.stargazers_count) ? repo.stargazers_count : 0,
@@ -147,7 +155,7 @@ export function buildSkillList(projects) {
     return [...skills.values()]
         .map((skill) => ({
             ...skill,
-            share: Number(((skill.bytes / totalBytes) * 100).toFixed(2)),
+            share: (skill.bytes / totalBytes) * 100,
         }))
         .sort((a, b) => b.bytes - a.bytes || a.name.localeCompare(b.name));
 }

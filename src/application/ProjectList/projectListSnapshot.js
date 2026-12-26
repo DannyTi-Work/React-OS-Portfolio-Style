@@ -11,17 +11,17 @@ export const PROJECT_LIST_SNAPSHOT = {
         {
           "name": "JavaScript",
           "bytes": 240701,
-          "share": 83.9
+          "share": 83.900685981986
         },
         {
           "name": "CSS",
           "bytes": 37297,
-          "share": 13
+          "share": 13.000543766208416
         },
         {
           "name": "HTML",
           "bytes": 8890,
-          "share": 3.1
+          "share": 3.0987702518055826
         }
       ],
       "stars": 0,
@@ -39,22 +39,22 @@ export const PROJECT_LIST_SNAPSHOT = {
         {
           "name": "Shell",
           "bytes": 159558,
-          "share": 69.56
+          "share": 69.56146431420761
         },
         {
           "name": "PHP",
           "bytes": 59630,
-          "share": 26
+          "share": 25.99650357272089
         },
         {
           "name": "Smarty",
           "bytes": 9727,
-          "share": 4.24
+          "share": 4.240616975546807
         },
         {
           "name": "Go Template",
           "bytes": 462,
-          "share": 0.2
+          "share": 0.20141513752468646
         }
       ],
       "stars": 0,

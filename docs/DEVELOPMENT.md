@@ -12,7 +12,7 @@
 
 ## Local checks
 - `npm run lint` — ESLint 9 flat config (`eslint.config.js`): currently 0 errors, 10 `react-hooks/exhaustive-deps` warnings.
-- `npm test` — Playwright Test (`playwright.config.js`) builds, starts `vite preview` on `127.0.0.1:4173`, and runs `tests/*.spec.js` (`note-full`, `note-edges`, `fixes`, `taskbar`, `project-timeline` ×3, `project-list` ×2, `style-consistency`; 10 tests, 257 checks). First run on a machine: `npx playwright install chromium`.
+- `npm test` — Playwright Test (`playwright.config.js`) builds, starts `vite preview` on `127.0.0.1:4173`, and runs `tests/*.spec.js` (`note-full`, `note-edges`, `fixes`, `taskbar`, `project-timeline` ×3, `project-list` ×2, `style-consistency`; 10 tests, 258 checks). First run on a machine: `npx playwright install chromium`.
 - `npm run build` — production Vite build (`dist/` ignored).
 - `npm run smoke:live` — fetches https://react-os-portfolio-style.vercel.app/ and checks the JS bundle contains the Note + Taskbar + Project List markers and no old placeholder. Not part of CI.
 - To run the full suite against the live deployment: `APP_URL=https://react-os-portfolio-style.vercel.app/ npx playwright test`.

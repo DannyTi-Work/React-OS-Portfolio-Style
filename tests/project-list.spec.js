@@ -87,7 +87,8 @@ test("project list: snapshot fallback renders projects and skills tabs", async (
     const meta = await portfolio.locator(".ProjectList_Project_Meta").innerText();
     check("card shows stars and updated date", meta.includes("Stars") && meta.includes("Updated") && /\d{2}\/\d{2}\/\d{4}/.test(meta), meta);
 
-    const scrollInfo = await page.locator(".ProjectList_Scroll").evaluate((el) => {
+    const projectsScroll = page.locator("#ProjectList_Panel_Projects .ProjectList_Scroll");
+    const scrollInfo = await projectsScroll.evaluate((el) => {
         const cs = getComputedStyle(el);
         return {
             tabIndex: el.tabIndex,
@@ -99,14 +100,19 @@ test("project list: snapshot fallback renders projects and skills tabs", async (
         };
     });
     check("project scroll region is labelled, keyboard-focusable, thin-scrollable", scrollInfo.tabIndex === 0 && scrollInfo.role === "region" && scrollInfo.label === "GitHub projects" && scrollInfo.overflowY === "auto" && scrollInfo.scrollbarWidth === "thin" && scrollInfo.scrollbarColor !== "auto", JSON.stringify(scrollInfo));
-    await page.locator(".ProjectList_Scroll").focus();
-    check("project scroll region receives keyboard focus", await page.locator(".ProjectList_Scroll").evaluate((el) => document.activeElement === el));
+    await projectsScroll.focus();
+    check("project scroll region receives keyboard focus", await projectsScroll.evaluate((el) => document.activeElement === el));
 
-    check("tabs expose selected Projects state", (await page.locator("#ProjectList_Tab_Projects").getAttribute("aria-selected")) === "true" && (await page.locator("#ProjectList_Tab_Skills").getAttribute("aria-selected")) === "false" && (await page.locator("#ProjectList_Panel_Projects").count()) === 1 && (await page.locator("#ProjectList_Panel_Skills").count()) === 0);
+    const tabPanels = await page.locator(".ProjectList_Tab").evaluateAll((tabs) => tabs.map((tab) => ({
+        tabId: tab.id,
+        controls: tab.getAttribute("aria-controls"),
+        panelExists: Boolean(document.getElementById(tab.getAttribute("aria-controls") || "")),
+    })));
+    check("both tabs aria-controls reference mounted panels", tabPanels.length === 2 && tabPanels.every((tab) => tab.panelExists), JSON.stringify(tabPanels));
+    check("tabs expose selected Projects state", (await page.locator("#ProjectList_Tab_Projects").getAttribute("aria-selected")) === "true" && (await page.locator("#ProjectList_Tab_Skills").getAttribute("aria-selected")) === "false" && await page.locator("#ProjectList_Panel_Projects").isVisible() && !(await page.locator("#ProjectList_Panel_Skills").isVisible()));
     await page.click("#ProjectList_Tab_Skills");
-    await page.waitForSelector("#ProjectList_Panel_Skills");
-    await page.waitForSelector(".ProjectList_Skill_Item");
-    check("Skills tab activates and shows skills panel", (await page.locator("#ProjectList_Tab_Skills").getAttribute("aria-selected")) === "true" && (await page.locator("#ProjectList_Panel_Skills").count()) === 1 && (await page.locator("#ProjectList_Panel_Projects").count()) === 0);
+    await page.waitForSelector("#ProjectList_Panel_Skills .ProjectList_Skill_Item");
+    check("Skills tab activates and shows skills panel", (await page.locator("#ProjectList_Tab_Skills").getAttribute("aria-selected")) === "true" && await page.locator("#ProjectList_Panel_Skills").isVisible() && !(await page.locator("#ProjectList_Panel_Projects").isVisible()));
     const skillNames = await page.locator(".ProjectList_Skill_Item").evaluateAll((els) => els.map((el) => el.dataset.skill));
     check("skills aggregate all seven languages sorted by size", skillNames.join(",") === "JavaScript,Shell,PHP,CSS,Smarty,HTML,Go Template", JSON.stringify(skillNames));
     const jsSkill = page.locator(".ProjectList_Skill_Item[data-skill='JavaScript']");
@@ -223,8 +229,8 @@ test("project list: mocked live GitHub data loads, merges private snapshot entry
     await page.click(".Taskbar_Start_Button");
     await page.click(".Taskbar_Start_Menu_Item[data-app-id='ProjectList']");
     await page.waitForSelector("#ProjectList_App");
-    await page.waitForSelector(".ProjectList_Status");
-    check("initial live load shows loading state with no false source marker", (await page.locator(".ProjectList_Source").count()) === 0 && (await page.locator(".ProjectList_Scroll").innerText()).includes("Loading projects..."));
+    await page.waitForSelector("#ProjectList_Panel_Projects .ProjectList_Status");
+    check("initial live load shows loading state with no false source marker", (await page.locator(".ProjectList_Source").count()) === 0 && (await page.locator("#ProjectList_Panel_Projects .ProjectList_Scroll").innerText()).includes("Loading projects..."));
     await page.screenshot({ path: testInfo.outputPath("project_list_loading.png") });
     releaseLiveData();
     await page.waitForSelector("[data-source='live']");

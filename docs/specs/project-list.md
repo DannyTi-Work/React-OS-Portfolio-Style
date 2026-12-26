@@ -1,6 +1,6 @@
 # Project List — milestone spec
 
-> **Status:** Implemented on branch `24-project-list` (2026-12-27); 10 tests / 257 checks passing locally, lint 0 errors, build passing. Live deploy verification pending merge.
+> **Status:** Implemented on branch `24-project-list` (2026-12-27); 10 tests / 258 checks passing locally, lint 0 errors, build passing. Live deploy verification pending merge.
 >
 > **Decisions:** this session's recommended next milestone; all defaults chosen in goal mode (live-first public GitHub data with a private-project snapshot merge).
 
@@ -45,7 +45,7 @@
 
 ## Window layout and accessibility
 
-- OS window around 860px wide with the same responsive height clamp as Project Timeline (`min(640px, calc(75vh - 56px))`, min-height clamp) so it stays above the Taskbar.
+- OS window around 860px wide with the same responsive height clamp as Project Timeline (`min(620px, calc(75vh - 56px))`, `min(460px, calc(75vh - 56px))` min-height) so it stays above the Taskbar.
 - Toolbar with accessible tabs (`role="tablist"`, buttons with `role="tab"`, `aria-selected`, `aria-controls`, arrow-key navigation), source marker, and Refresh button.
 - Scroll surfaces use `scrollbar-width: thin` and the neutral `--application-scrollbar-thumb-color`; focusable panes use the shared 2px blue-7 inset ring; buttons use the shared focus/link/control tokens.
 - Co-located `ProjectList.css`; avoid inner class names ending `_Title`/`_Display`/`_Name`/`_Action`.
