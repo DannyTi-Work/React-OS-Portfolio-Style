@@ -1,7 +1,7 @@
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ghApiJson } from "./gh-cli.mjs";
 import {
     PAGE_SIZE,
     REPO_BRANCH,
@@ -11,20 +11,11 @@ import {
 } from "../src/application/ProjectTimeline/timelineData.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const REF = process.argv[2] || process.env.TIMELINE_REF || REPO_BRANCH;
 
-function findGh() {
-    if (process.env.GH_BIN) return process.env.GH_BIN;
-    const localGh = path.join(process.env.HOME ?? "", ".local/bin/gh");
-    return existsSync(localGh) ? localGh : "gh";
-}
-
-const rawCommits = execFileSync(
-    findGh(),
-    ["api", `repos/${REPO_OWNER}/${REPO_NAME}/commits?sha=${REPO_BRANCH}&per_page=${PAGE_SIZE}`],
-    { encoding: "utf8" }
-);
-
-const commits = JSON.parse(rawCommits).map(toCommitEntry);
+const commits = ghApiJson(
+    `repos/${REPO_OWNER}/${REPO_NAME}/commits?sha=${encodeURIComponent(REF)}&per_page=${PAGE_SIZE}`
+).map(toCommitEntry);
 
 const readme = readFileSync(path.join(ROOT, "README.md"), "utf8");
 const target = path.join(ROOT, "src/application/ProjectTimeline/timelineSnapshot.js");

@@ -12,11 +12,12 @@
 
 ## Local checks
 - `npm run lint` — ESLint 9 flat config (`eslint.config.js`): currently 0 errors, 10 `react-hooks/exhaustive-deps` warnings.
-- `npm test` — Playwright Test (`playwright.config.js`) builds, starts `vite preview` on `127.0.0.1:4173`, and runs `tests/*.spec.js` (`note-full`, `note-edges`, `fixes`, `taskbar`, `project-timeline` ×3, `style-consistency`; 8 tests, 212 checks). First run on a machine: `npx playwright install chromium`.
+- `npm test` — Playwright Test (`playwright.config.js`) builds, starts `vite preview` on `127.0.0.1:4173`, and runs `tests/*.spec.js` (`note-full`, `note-edges`, `fixes`, `taskbar`, `project-timeline` ×3, `project-list` ×2, `style-consistency`; 10 tests, 257 checks). First run on a machine: `npx playwright install chromium`.
 - `npm run build` — production Vite build (`dist/` ignored).
-- `npm run smoke:live` — fetches https://react-os-portfolio-style.vercel.app/ and checks the JS bundle contains the Note + Taskbar markers and no old placeholder. Not part of CI.
-- To run the full suite against the live deployment: `APP_URL=https://react-os-portfolio-style.vercel.app/ npx playwright test` (8 tests / 212 checks verified 2026-12-26).
-- `npm run sync:timeline` — regenerates `src/application/ProjectTimeline/timelineSnapshot.js` from local `README.md` + the 10 newest GitHub commits (`gh api`; requires authenticated `gh` for the private repo).
+- `npm run smoke:live` — fetches https://react-os-portfolio-style.vercel.app/ and checks the JS bundle contains the Note + Taskbar + Project List markers and no old placeholder. Not part of CI.
+- To run the full suite against the live deployment: `APP_URL=https://react-os-portfolio-style.vercel.app/ npx playwright test`.
+- `npm run sync:timeline` — regenerates `src/application/ProjectTimeline/timelineSnapshot.js` from local `README.md` + the 10 newest GitHub commits (`gh api`; requires authenticated `gh` for the private repo). Optional branch/ref argument (or `TIMELINE_REF`) targets a non-main branch.
+- `npm run sync:projects` — regenerates `src/application/ProjectList/projectListSnapshot.js` from DannyTi-Work's GitHub repositories and language breakdowns (`gh api`; requires authenticated `gh`, including private repositories). Both sync scripts use `scripts/gh-cli.mjs`.
 
 ## Cross-OS node_modules
 This repo lives on a shared drive (`/mnt/D_DRIVE`). If Vite fails with `Cannot find module @rollup/rollup-linux-x64-gnu` (or an esbuild platform binary), `node_modules` was installed from Windows: remove `node_modules` and run `npm install` on the current OS.
@@ -24,6 +25,6 @@ This repo lives on a shared drive (`/mnt/D_DRIVE`). If Vite fails with `Cannot f
 ## Deployment (live)
 - **Vercel project:** `react-os-portfolio-style` under team `danny-s-team7` (project id `prj_dXacWacZDZsDoRTzzAJCbSFhVTSc`), Git-connected to `DannyTi-Work/React-OS-Portfolio-Style`, production branch `main`, Vite preset, build `npm run build`, output `dist`. No `vercel.json` needed.
 - **Live URL:** https://react-os-portfolio-style.vercel.app/ — verified 2026-12-26 on `main` `16510df` (deployment `dpl_AXsqVzuicKL5XaUxmtP6tQxEu2Wj`, state READY, bundle `/assets/index-SWYiyUb8.js`).
-- **Verification:** `npm run smoke:live` passes; full Playwright suite against the live URL passes 8 tests / 212 checks.
+- **Verification:** `npm run smoke:live` passed at the 2026-12-26 deploy; current suite counts live in `docs/DEVELOPMENT.md`.
 - **Vercel CLI / MCP:** `~/.local/bin/vercel` (v69.10.0), logged in as `dannyti-work`; `vercel project ls` shows `react-os-portfolio-style`. Vercel MCP tools are also available.
 - **Legacy domain:** https://os-portfolio-style.vercel.app/ belongs to the old Vercel project and still serves the legacy build (`/assets/index-CPJKCJUD.js`); it is not connected to this repo. Use the new URL unless the old project/domain is migrated separately.

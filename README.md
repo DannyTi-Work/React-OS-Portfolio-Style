@@ -100,4 +100,6 @@ If you like it, give me a **star** and feel free to clone.
 
 #### Project List/Skill
 **Project List Tab**
-- [ ] List GitHub work here using URL
+- [X] List GitHub work here using URL
+**Skills Tab**
+- [X] Aggregate language skills from GitHub repositories

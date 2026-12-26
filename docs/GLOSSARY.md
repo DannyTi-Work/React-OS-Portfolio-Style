@@ -67,3 +67,15 @@ _Avoid_: Cache, offline dump
 **Commit Entry**:
 One row in the **Project Timeline** commit list: date/time, commit message, and a short SHA link.
 _Avoid_: Log line, revision
+
+**Project List**:
+The Application showing Danny's GitHub work on a Projects tab and aggregated language Skills on a Skills tab.
+_Avoid_: Portfolio grid, repo app
+
+**Project Snapshot**:
+The bundled fallback data for the **Project List** — project metadata and language breakdowns — used when live GitHub data is unavailable or omits private repositories.
+_Avoid_: Cache, offline dump
+
+**Skill**:
+A language from the GitHub language breakdowns, aggregated across projects in the **Project List** Skills tab with project count and share.
+_Avoid_: Tag, keyword

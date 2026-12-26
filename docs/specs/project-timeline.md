@@ -1,6 +1,6 @@
 # Project Timeline — milestone spec
 
-> **Status:** Implemented on branch `20-project-timeline` (2026-12-26); review fixes applied. Snapshot fallback, mocked live pagination, and live-failure fallback suites in `tests/project-timeline.spec.js` pass (8 tests / 212 checks total). Live deploy verified 2026-12-26 at https://react-os-portfolio-style.vercel.app/.
+> **Status:** Implemented on branch `20-project-timeline` (2026-12-26); review fixes applied. Snapshot fallback, mocked live pagination, and live-failure fallback suites in `tests/project-timeline.spec.js` pass (milestone total was 8 tests / 212 checks; current suite counts live in `docs/DEVELOPMENT.md`). Live deploy verified 2026-12-26 at https://react-os-portfolio-style.vercel.app/.
 > **Amendment (Q5):** the bundled fallback `Timeline Snapshot` holds only the **10 newest commits**; fallback shows page 1 of 1 (pager disabled) until the repo is public and live paging works.
 
 Decisions from the grill-with-docs session (2026-12-26). Confirmed by the user.
@@ -61,7 +61,7 @@ Decisions from the grill-with-docs session (2026-12-26). Confirmed by the user.
 ## Verification
 
 - New `tests/project-timeline.spec.js` covering: opening via icon/Start menu, snapshot fallback state + page 1/1 disabled pager, mocked live API path with `sha=main&per_page=10&page=N` query checks + 10-per-page Prev/Next + page indicator, live page-2 failure fallback to snapshot, README checklist rendering, commit time/message/SHA link, accessible keyboard-focusable scroll panes, Taskbar focus integration, no unexpected console errors.
-- `npm test`: 8 tests / 212 checks pass (including 35 Project Timeline checks: snapshot fallback, mocked live pagination/query params, live-failure fallback, accessible scroll panes, roadmap checkboxes, links, taskbar focus integration, window fit); `npm run lint` 0 errors; `npm run build` pass.
+- `npm test`: milestone verification was 8 tests / 212 checks passing; current suite counts live in `docs/DEVELOPMENT.md`; `npm run lint` 0 errors; `npm run build` pass.
 - Update: `README.md` Project Timeline items checked; `docs/ARCHITECTURE.md`; `docs/GLOSSARY.md`; ADR 0003.
 
 ## Open questions
