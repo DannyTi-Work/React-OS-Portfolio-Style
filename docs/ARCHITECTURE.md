@@ -27,7 +27,8 @@
 - **Hybrid data source:** `timelineData.js` tries unauthenticated GitHub (`raw.githubusercontent.com/.../main/README.md` + `api.github.com/repos/DannyTi-Work/React-OS-Portfolio-Style/commits?sha=main&per_page=10&page=N`) and falls back to `TIMELINE_SNAPSHOT` when the repo is private, offline, or rate-limited. No browser tokens. `Link: rel="last"` gives live total pages; snapshot fallback is page 1 of 1 with Prev/Next disabled.
 - UI: two-column window (Roadmap left, Commits right), README `💡 Ideal` + `✅ Todo List` sections rendered via `react-markdown` + `remark-gfm` (read-only checkboxes), 10 commit entries per page with date/time, message, short SHA link, source marker `[ live ]` / `[ snapshot ]`, bottom pager.
 - Snapshot refresh: `npm run sync:timeline` (`scripts/sync-timeline-snapshot.mjs`) reads local `README.md` + the 10 newest commits via `gh api` (needs `gh` auth/private-repo access) and rewrites `timelineSnapshot.js` (10 commits max by design).
-- Tests: `tests/project-timeline.spec.js` covers fallback snapshot, mocked live API pagination, roadmap checkboxes, links, shell integration, window fit.
+- Tests: `tests/project-timeline.spec.js` covers fallback snapshot, mocked live API pagination and query params, live page-2 failure fallback, roadmap checkboxes, commit links, accessible scroll panes, Start menu/Taskbar focus integration, window fit.
+- Shared date formatting (`[ DD/MM/YYYY | HH:MM:SS ]` and `[date, time]` parts) lives in `src/util/formatDateTime.js` for Note, Taskbar, and Project Timeline; `timelineData.js` owns the GitHub repo/branch/page-size constants and commit normalization used by the app, snapshot sync script, and tests.
 
 ## Styling and gotchas
 - Styles: globals in `src/style/` + `Desktop.css`; per-app `<Name>.css` co-located (e.g. `Note.css`). No CSS Modules, no Tailwind.

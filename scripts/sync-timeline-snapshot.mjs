@@ -2,9 +2,14 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+    PAGE_SIZE,
+    REPO_BRANCH,
+    REPO_NAME,
+    REPO_OWNER,
+    toCommitEntry,
+} from "../src/application/ProjectTimeline/timelineData.js";
 
-const REPO = "DannyTi-Work/React-OS-Portfolio-Style";
-const PER_PAGE = 10;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function findGh() {
@@ -15,16 +20,11 @@ function findGh() {
 
 const rawCommits = execFileSync(
     findGh(),
-    ["api", `repos/${REPO}/commits?per_page=${PER_PAGE}`],
+    ["api", `repos/${REPO_OWNER}/${REPO_NAME}/commits?sha=${REPO_BRANCH}&per_page=${PAGE_SIZE}`],
     { encoding: "utf8" }
 );
 
-const commits = JSON.parse(rawCommits).map((commit) => ({
-    sha: commit.sha,
-    message: commit.commit.message,
-    date: commit.commit.author.date,
-    url: commit.html_url,
-}));
+const commits = JSON.parse(rawCommits).map(toCommitEntry);
 
 const readme = readFileSync(path.join(ROOT, "README.md"), "utf8");
 const target = path.join(ROOT, "src/application/ProjectTimeline/timelineSnapshot.js");

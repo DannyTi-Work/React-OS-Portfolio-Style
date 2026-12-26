@@ -5,9 +5,9 @@ export const REPO_NAME = "React-OS-Portfolio-Style";
 export const REPO_BRANCH = "main";
 export const REPO_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}`;
 export const PAGE_SIZE = 10;
+export const README_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/README.md`;
+export const COMMITS_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits`;
 
-const README_URL = `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${REPO_BRANCH}/README.md`;
-const COMMITS_API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits`;
 const LIVE_TIMEOUT_MS = 5000;
 
 let liveRoadmapCache = null;
@@ -29,7 +29,7 @@ function parseLastPage(linkHeader) {
     return match ? Number(match[1]) : null;
 }
 
-export function extractRoadmap(markdown = "") {
+function extractRoadmap(markdown = "") {
     const lines = markdown.split(/\r?\n/);
     const selected = [];
     let capturing = false;
@@ -64,6 +64,15 @@ async function fetchLiveRoadmap() {
     return roadmap;
 }
 
+export function toCommitEntry(commit) {
+    return {
+        sha: commit.sha,
+        message: commit.commit?.message ?? "",
+        date: commit.commit?.author?.date ?? commit.commit?.committer?.date ?? "",
+        url: commit.html_url ?? `${REPO_URL}/commit/${commit.sha}`,
+    };
+}
+
 async function fetchLiveCommits(page) {
     const cached = liveCommitsCache.get(page);
     if (cached) return cached;
@@ -79,12 +88,7 @@ async function fetchLiveCommits(page) {
     const payload = await response.json();
     if (!Array.isArray(payload)) throw new Error("Unexpected commits response");
 
-    const commits = payload.map((commit) => ({
-        sha: commit.sha,
-        message: commit.commit?.message ?? "",
-        date: commit.commit?.author?.date ?? commit.commit?.committer?.date ?? "",
-        url: commit.html_url ?? `${REPO_URL}/commit/${commit.sha}`,
-    }));
+    const commits = payload.map(toCommitEntry);
 
     const totalPages = parseLastPage(response.headers.get("link")) ?? page;
     const result = { commits, totalPages };

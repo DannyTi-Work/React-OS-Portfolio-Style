@@ -101,6 +101,12 @@
     scrollbar-color: var(--color-green-5) transparent;
 }
 
+.ProjectTimeline_Roadmap_Body:focus-visible,
+.ProjectTimeline_Commits_Body:focus-visible {
+    outline: 2px solid var(--color-blue-6);
+    outline-offset: -2px;
+}
+
 .ProjectTimeline_Roadmap_Body > :first-child {
     margin-top: 0;
 }

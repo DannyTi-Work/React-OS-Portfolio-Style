@@ -7,17 +7,11 @@ import { FaWindowMinimize } from "react-icons/fa6";
 import { MdFullscreen } from "react-icons/md";
 
 import { loadTimelinePage } from "./timelineData.js";
+import { APPLICATIONS } from "../applications.js";
+import { formatDateTimeLabel } from "../../util/formatDateTime.js";
 import "./ProjectTimeline.css";
 
-const APPLICATION_NAME = "Project Timeline";
-const TIMELINE_ICON = "./Assets/Image/Icons/raccoon_light.png";
-
-function formatCommitDate(value) {
-    const date = new Date(value);
-    const datePart = date.toLocaleDateString("en-GB");
-    const timePart = date.toLocaleTimeString("en-GB");
-    return `[ ${datePart} | ${timePart} ]`;
-}
+const PROJECT_TIMELINE_APP = APPLICATIONS.find((application) => application.id === "ProjectTimeline");
 
 export const ProjectTimeline_Executable = forwardRef(({ onClick_Open }, iconRef) => {
     return (
@@ -29,9 +23,9 @@ export const ProjectTimeline_Executable = forwardRef(({ onClick_Open }, iconRef)
             onDoubleClick={onClick_Open}
         >
             <div id="ProjectTimeline_ImageIcon">
-                <img src={TIMELINE_ICON} alt="Project Timeline Icon" />
+                <img src={PROJECT_TIMELINE_APP.icon} alt="Project Timeline Icon" />
             </div>
-            <p>{APPLICATION_NAME}</p>
+            <p>{PROJECT_TIMELINE_APP.name}</p>
         </div>
     );
 });
@@ -45,7 +39,7 @@ export const ProjectTimeline_App = forwardRef(
             commits: [],
             currentPage: 1,
             totalPages: 1,
-            source: "snapshot",
+            source: null,
         });
 
         useEffect(() => {
@@ -55,9 +49,6 @@ export const ProjectTimeline_App = forwardRef(
             loadTimelinePage(requestedPage).then((result) => {
                 if (cancelled) return;
                 setTimeline({ status: "ready", ...result });
-                if (result.currentPage !== requestedPage) {
-                    setRequestedPage(result.currentPage);
-                }
             });
 
             return () => {
@@ -79,7 +70,7 @@ export const ProjectTimeline_App = forwardRef(
                 {/* Title */}
                 <div className="ProjectTimeline_Title">
                     <div className="ProjectTimeline_Title_Name">
-                        <p>[ {APPLICATION_NAME} ]</p>
+                        <p>[ {PROJECT_TIMELINE_APP.name} ]</p>
                     </div>
                     <div className="ProjectTimeline_Title_Action">
                         <FaWindowMinimize className="action_minimize" onClick={onClick_Minimize} alt="Minimize" />
@@ -90,11 +81,16 @@ export const ProjectTimeline_App = forwardRef(
 
                 {/* Display */}
                 <div className="ProjectTimeline_Display">
-                    <section className="ProjectTimeline_Pane ProjectTimeline_Roadmap" aria-label="Roadmap">
+                    <section className="ProjectTimeline_Pane ProjectTimeline_Roadmap">
                         <header className="ProjectTimeline_Pane_Header">
-                            <h2>[ Roadmap ]</h2>
+                            <h2 id="ProjectTimeline_Roadmap_Heading">[ Roadmap ]</h2>
                         </header>
-                        <div className="ProjectTimeline_Roadmap_Body">
+                        <div
+                            className="ProjectTimeline_Roadmap_Body"
+                            role="region"
+                            aria-labelledby="ProjectTimeline_Roadmap_Heading"
+                            tabIndex={0}
+                        >
                             {isLoading && !timeline.readme ? (
                                 <p className="ProjectTimeline_Status">Loading roadmap...</p>
                             ) : timeline.readme ? (
@@ -107,15 +103,22 @@ export const ProjectTimeline_App = forwardRef(
                         </div>
                     </section>
 
-                    <section className="ProjectTimeline_Pane ProjectTimeline_Commits" aria-label="Commits">
+                    <section className="ProjectTimeline_Pane ProjectTimeline_Commits">
                         <header className="ProjectTimeline_Pane_Header">
-                            <h2>[ Commits ]</h2>
-                            <span className="ProjectTimeline_Source" data-source={timeline.source}>
-                                [ {timeline.source} ]
-                            </span>
+                            <h2 id="ProjectTimeline_Commits_Heading">[ Commits ]</h2>
+                            {timeline.source && (
+                                <span className="ProjectTimeline_Source" data-source={timeline.source}>
+                                    [ {timeline.source} ]
+                                </span>
+                            )}
                         </header>
 
-                        <div className="ProjectTimeline_Commits_Body">
+                        <div
+                            className="ProjectTimeline_Commits_Body"
+                            role="region"
+                            aria-labelledby="ProjectTimeline_Commits_Heading"
+                            tabIndex={0}
+                        >
                             {isLoading && timeline.commits.length === 0 ? (
                                 <p className="ProjectTimeline_Status">Loading commits...</p>
                             ) : timeline.commits.length === 0 ? (
@@ -126,7 +129,7 @@ export const ProjectTimeline_App = forwardRef(
                                         <li key={commit.sha} className="ProjectTimeline_Commit_Entry">
                                             <div className="ProjectTimeline_Commit_Meta">
                                                 <time className="ProjectTimeline_Commit_Date">
-                                                    {formatCommitDate(commit.date)}
+                                                    {formatDateTimeLabel(commit.date)}
                                                 </time>
                                                 <a
                                                     className="ProjectTimeline_Commit_Sha"
@@ -148,7 +151,7 @@ export const ProjectTimeline_App = forwardRef(
                             <button
                                 type="button"
                                 className="ProjectTimeline_Page_Button"
-                                onClick={() => setRequestedPage((page) => Math.max(1, page - 1))}
+                                onClick={() => setRequestedPage(Math.max(1, timeline.currentPage - 1))}
                                 disabled={!canGoPrevious}
                             >
                                 Prev
@@ -159,7 +162,7 @@ export const ProjectTimeline_App = forwardRef(
                             <button
                                 type="button"
                                 className="ProjectTimeline_Page_Button"
-                                onClick={() => setRequestedPage((page) => page + 1)}
+                                onClick={() => setRequestedPage(timeline.currentPage + 1)}
                                 disabled={!canGoNext}
                             >
                                 Next
