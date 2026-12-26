@@ -207,13 +207,17 @@ export async function deleteNotes(noteIds) {
     await done;
 }
 
-export async function addNoteImage(noteId, file) {
+export function validateNoteImage(file) {
     if (!file || !file.type || !file.type.startsWith("image/")) {
         throw new Error("Only image files can be added.");
     }
     if (file.size > MAX_IMAGE_BYTES) {
         throw new Error("Images must be 10 MB or smaller.");
     }
+}
+
+export async function addNoteImage(noteId, file) {
+    validateNoteImage(file);
 
     const db = await openDB();
     const record = {
@@ -243,4 +247,15 @@ export async function getNoteImages(noteId) {
     return requestToPromise(
         tx.objectStore(IMAGES_STORE).index("noteId").getAll(noteId)
     );
+}
+
+export async function deleteNoteImages(imageIds) {
+    if (!Array.isArray(imageIds) || imageIds.length === 0) return;
+
+    const db = await openDB();
+    const tx = db.transaction(IMAGES_STORE, "readwrite");
+    const done = transactionDone(tx);
+    const imagesStore = tx.objectStore(IMAGES_STORE);
+    imageIds.forEach((imageId) => imagesStore.delete(imageId));
+    await done;
 }

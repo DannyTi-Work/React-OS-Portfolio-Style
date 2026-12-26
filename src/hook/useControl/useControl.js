@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { clampComponentRect } from "../useSaveRect/useSaveRect.js";
 
 import { FocusFunction } from "./onFocus/FocusFunction.js";
 import { MaximizeFunction } from "./appDimension/MaximizeFunction.js";
@@ -27,6 +28,13 @@ export function useControl(componentRef) {
     const { onClick_Open } = OpenFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_OPEN)
     const { onClick_Close } = CloseFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_CLOSE)
     const { onClick_Minimize } = MinimizeFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_MINIMIZE)
+
+    // Keep an open window's inline dimensions inside the current viewport/taskbar
+    useEffect(() => {
+        const handleResize = () => clampComponentRect(componentRef);
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+    }, [componentRef]);
 
     return {
         isMounted,

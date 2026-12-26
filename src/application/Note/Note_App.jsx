@@ -12,6 +12,8 @@ import {
     updateNote,
     deleteNotes,
     addNoteImage,
+    deleteNoteImages,
+    validateNoteImage,
     getNoteImages,
     cleanupOrphanImages,
 } from "../../database/Note_DB/Note_DB_Controller.js";
@@ -137,12 +139,16 @@ export const Note_App = forwardRef(
             setNotes(nextNotes);
         }, []);
 
-        const persistNote = useCallback(async (noteId) => {
-            const pendingTimer = saveTimersRef.current.get(noteId);
-            if (pendingTimer) {
-                clearTimeout(pendingTimer);
+        const cancelScheduledSave = useCallback((noteId) => {
+            const timer = saveTimersRef.current.get(noteId);
+            if (timer) {
+                clearTimeout(timer);
                 saveTimersRef.current.delete(noteId);
             }
+        }, []);
+
+        const persistNote = useCallback(async (noteId) => {
+            cancelScheduledSave(noteId);
 
             const note = notesRef.current.find((item) => item.id === noteId);
             if (!note) return;
@@ -158,7 +164,7 @@ export const Note_App = forwardRef(
                     .sort((a, b) => b.updatedAt - a.updatedAt)
             );
             clearNoteDraftIfSaved(savedNote);
-        }, [applyNotes]);
+        }, [applyNotes, cancelScheduledSave]);
 
         const flushPending = useCallback(async (noteId) => {
             if (noteId == null) return;
@@ -167,18 +173,13 @@ export const Note_App = forwardRef(
         }, [persistNote]);
 
         const flushAllPending = useCallback(() => {
-            const timers = saveTimersRef.current;
-            for (const [noteId, timer] of timers) {
-                clearTimeout(timer);
-                const note = notesRef.current.find((item) => item.id === noteId);
-                if (note) {
-                    updateNote({ ...note, updatedAt: Date.now() }).catch((error) =>
-                        console.error("Failed to flush note:", error)
-                    );
-                }
-            }
-            timers.clear();
-        }, []);
+            const pendingNoteIds = Array.from(saveTimersRef.current.keys());
+            pendingNoteIds.forEach((noteId) => {
+                persistNote(noteId).catch((error) =>
+                    console.error("Failed to flush note:", error)
+                );
+            });
+        }, [persistNote]);
 
         const reportError = useCallback((message, error) => {
             console.error(message, error);
@@ -217,6 +218,8 @@ export const Note_App = forwardRef(
 
                     if (draft) {
                         const draftIndex = loadedNotes.findIndex((note) => note.id === draft.noteId);
+                        let draftPending = true;
+
                         if (draftIndex >= 0) {
                             const existing = loadedNotes[draftIndex];
                             if (existing.title !== draft.title || existing.content !== draft.content) {
@@ -228,15 +231,23 @@ export const Note_App = forwardRef(
                                 };
                                 try {
                                     await updateNote(restored);
+                                    loadedNotes = loadedNotes
+                                        .map((note, index) => (index === draftIndex ? restored : note))
+                                        .sort((a, b) => b.updatedAt - a.updatedAt);
                                 } catch (error) {
+                                    draftPending = false;
                                     console.error("Failed to restore note draft:", error);
+                                    reportError(
+                                        "Could not restore the unsaved draft into storage. The draft was kept.",
+                                        error
+                                    );
                                 }
-                                loadedNotes = loadedNotes
-                                    .map((note, index) => (index === draftIndex ? restored : note))
-                                    .sort((a, b) => b.updatedAt - a.updatedAt);
                             }
                         }
-                        clearNoteDraft();
+
+                        if (draftPending) {
+                            clearNoteDraft();
+                        }
                     }
 
                     if (cancelled) return;
@@ -436,27 +447,34 @@ export const Note_App = forwardRef(
             const noteId = currentNote.id;
             setErrorMessage("");
             setIsUploading(true);
-
-            // Cancel pending debounce so an older save cannot sweep the new images
-            const pendingTimer = saveTimersRef.current.get(noteId);
-            if (pendingTimer) {
-                clearTimeout(pendingTimer);
-                saveTimersRef.current.delete(noteId);
-            }
+            const createdImageIds = [];
 
             try {
+                // Validate the whole batch before storing anything
+                files.forEach((file) => validateNoteImage(file));
+
                 const snippets = [];
-                for (const file of files) {
-                    const record = await addNoteImage(noteId, file);
-                    const alt = (file.name || "image").replace(/[[\]]/g, "");
-                    snippets.push(`![${alt}](note-image:${record.id})`);
+                try {
+                    for (const file of files) {
+                        const record = await addNoteImage(noteId, file);
+                        createdImageIds.push(record.id);
+                        const alt = (file.name || "image").replace(/[[\]]/g, "");
+                        snippets.push(`![${alt}](note-image:${record.id})`);
+                    }
+                } catch (error) {
+                    if (createdImageIds.length > 0) {
+                        await deleteNoteImages(createdImageIds).catch((cleanupError) =>
+                            console.error("Failed to roll back uploaded images:", cleanupError)
+                        );
+                    }
+                    throw error;
                 }
 
                 const latestContent = notesRef.current.find((note) => note.id === noteId)?.content ?? "";
                 const textarea = textareaRef.current;
-                const hasSelection = textarea && textarea.value === latestContent;
-                const start = hasSelection ? textarea.selectionStart ?? latestContent.length : latestContent.length;
-                const end = hasSelection ? textarea.selectionEnd ?? start : latestContent.length;
+                const isTextareaInSync = textarea && textarea.value === latestContent;
+                const start = isTextareaInSync ? textarea.selectionStart ?? latestContent.length : latestContent.length;
+                const end = isTextareaInSync ? textarea.selectionEnd ?? start : latestContent.length;
                 const before = latestContent.slice(0, start);
                 const after = latestContent.slice(end);
                 const prefix = before.length > 0 && !before.endsWith("\n") ? "\n" : "";
@@ -519,13 +537,7 @@ export const Note_App = forwardRef(
             setErrorMessage("");
 
             // Drop queued saves for the deleted notes
-            ids.forEach((id) => {
-                const timer = saveTimersRef.current.get(id);
-                if (timer) {
-                    clearTimeout(timer);
-                    saveTimersRef.current.delete(id);
-                }
-            });
+            ids.forEach((id) => cancelScheduledSave(id));
             const draft = readNoteDraft();
             if (draft && ids.includes(draft.noteId)) {
                 clearNoteDraft();
@@ -561,9 +573,6 @@ export const Note_App = forwardRef(
                 }
                 return <img className="Note_Markdown_Image" src={src} alt={alt || "Note image"} />;
             },
-            a: ({ node, ...props }) => (
-                <a {...props} target="_blank" rel="noreferrer" />
-            ),
         }), [imageUrls]);
 
         return (
@@ -601,7 +610,7 @@ export const Note_App = forwardRef(
                 </div>
 
                 {/* Display */}
-                <div className={`Note_Display${sidebarOpen ? "" : " Note_Display_Sidebar_Hidden"}`}>
+                <div className="Note_Display" data-sidebar-hidden={sidebarOpen ? undefined : "true"}>
                     {sidebarOpen && (
                         <div className="sidebar">
                             <div className="Note_Sidebar_Toolbar">

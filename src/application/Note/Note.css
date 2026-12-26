@@ -47,7 +47,7 @@
 
     overflow: hidden;
 
-    &.Note_Display_Sidebar_Hidden {
+    &[data-sidebar-hidden="true"] {
         grid-template-columns: 1fr;
     }
 }
