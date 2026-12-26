@@ -73,24 +73,24 @@ If you like it, give me a **star** and feel free to clone.
 - [X] LinkedIn Page
 - [X] Discord Username
 
-#### Note
+#### Note ✔
 **Main Function**
-- [ ] Create database using IndexedDB - *Ongoing*
-   - [ ] When database is empty, initailize database with default note
-- [ ] Create basic CRUD function
+- [X] Create database using IndexedDB
+   - [X] When database is empty, initialize database with default note
+- [X] Create basic CRUD function
 
 **Left Side (Scale 1/4): List Note**
-- [ ] Title, Date and Time
-- [ ] Highlight current note
-- [ ] Minimize sidebar
-- [ ] Sidebar menu to create note
-- [ ] Sidebar menu to delete multiple/selected notes
+- [X] Title, Date and Time
+- [X] Highlight current note
+- [X] Minimize sidebar
+- [X] Sidebar menu to create note
+- [X] Sidebar menu to delete multiple/selected notes
 
 **Right Side (Scale 3/4): Content Note**
-- [ ] Edit content note
-   - [ ] A button for switching between Edit mode and Read mode
-- [ ] Use `react-markdown` to display note element
-- [ ] Upload picture based on location (needs more research)
+- [X] Edit content note
+   - [X] A button for switching between Edit mode and Read mode
+- [X] Use `react-markdown` to display note element
+- [X] Upload picture from device (stored in IndexedDB)
 
 #### This Project Timeline
 - [ ] Show Ideal/Todo list (Get README.md from this project)
