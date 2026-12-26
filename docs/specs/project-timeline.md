@@ -1,6 +1,6 @@
 # Project Timeline — milestone spec
 
-> **Status:** Implemented on branch `20-project-timeline` (2026-12-26); review fixes applied. Snapshot fallback, mocked live pagination, and live-failure fallback suites in `tests/project-timeline.spec.js` pass (8 tests / 212 checks total).
+> **Status:** Implemented on branch `20-project-timeline` (2026-12-26); review fixes applied. Snapshot fallback, mocked live pagination, and live-failure fallback suites in `tests/project-timeline.spec.js` pass (8 tests / 212 checks total). Live deploy verified 2026-12-26 at https://react-os-portfolio-style.vercel.app/.
 > **Amendment (Q5):** the bundled fallback `Timeline Snapshot` holds only the **10 newest commits**; fallback shows page 1 of 1 (pager disabled) until the repo is public and live paging works.
 
 Decisions from the grill-with-docs session (2026-12-26). Confirmed by the user.
@@ -55,7 +55,7 @@ Decisions from the grill-with-docs session (2026-12-26). Confirmed by the user.
 
 - Project List / Skills tab or app (next branch).
 - Editing README/todos from the app.
-- Repo public/private toggle, Vercel relink.
+- Repo public/private toggle, legacy-domain Vercel relink.
 - API tokens/secrets in browser; serverless proxy.
 
 ## Verification
