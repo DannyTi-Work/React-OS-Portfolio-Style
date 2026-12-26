@@ -92,11 +92,11 @@ If you like it, give me a **star** and feel free to clone.
 - [X] Use `react-markdown` to display note element
 - [X] Upload picture from device (stored in IndexedDB)
 
-#### This Project Timeline
-- [ ] Show Ideal/Todo list (Get README.md from this project)
-- [ ] Fetch GitHub commit API
-- [ ] Show commit time and message
-- [ ] Limit to 10 commit history per page
+#### This Project Timeline ✔
+- [X] Show Ideal/Todo list (Get README.md from this project)
+- [X] Fetch GitHub commit API
+- [X] Show commit time and message
+- [X] Limit to 10 commit history per page
 
 #### Project List/Skill
 **Project List Tab**

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("taskbar: start menu, opened apps, focus, ordering", async ({ browser }) => {
+test("taskbar: start menu, opened apps, focus, ordering", async ({ browser }, testInfo) => {
 
 const URL = process.env.APP_URL || 'http://127.0.0.1:4173/';
 let failures = 0;
@@ -29,18 +29,18 @@ check('empty middle shows No open applications', initialText.includes('No open a
 check('brand present', initialText.includes("DANNY'S OS"));
 check('date/time still present', /\d{2}:\d{2}:\d{2}/.test(initialText) && /\d{2}\/\d{2}\/\d{4}/.test(initialText));
 check('start menu closed initially', (await page.locator('.Taskbar_Start_Menu').count()) === 0);
-await page.screenshot({ path: '/tmp/opencode/shots/taskbar_initial.png' });
+await page.screenshot({ path: testInfo.outputPath('taskbar_initial.png') });
 
 // 2. Start menu opens with three apps in fixed order
 await page.click('.Taskbar_Start_Button');
 await page.waitForSelector('.Taskbar_Start_Menu');
 const menuItems = await page.locator('.Taskbar_Start_Menu_Item').evaluateAll(els => els.map(el => ({ id: el.dataset.appId, text: el.innerText.trim() })));
-check('start menu lists Introduction, Contact, Note in order', menuItems.map(i => i.id).join(',') === 'Introduction,Contact,Note', JSON.stringify(menuItems));
-check('start menu shows app names', menuItems[0].text === 'Introduction' && menuItems[1].text === 'Contact Me' && menuItems[2].text === 'Note', JSON.stringify(menuItems));
-const menuIconsOk = await page.locator('.Taskbar_Start_Menu_Item img').evaluateAll(imgs => imgs.length === 3 && imgs.every(img => img.complete && img.naturalWidth > 0));
+check('start menu lists Introduction, Contact, Note, ProjectTimeline in order', menuItems.map(i => i.id).join(',') === 'Introduction,Contact,Note,ProjectTimeline', JSON.stringify(menuItems));
+check('start menu shows app names', menuItems[0].text === 'Introduction' && menuItems[1].text === 'Contact Me' && menuItems[2].text === 'Note' && menuItems[3].text === 'Project Timeline', JSON.stringify(menuItems));
+const menuIconsOk = await page.locator('.Taskbar_Start_Menu_Item img').evaluateAll(imgs => imgs.length === 4 && imgs.every(img => img.complete && img.naturalWidth > 0));
 check('start menu icons rendered', menuIconsOk);
 check('start button aria-expanded true', (await page.locator('.Taskbar_Start_Button').getAttribute('aria-expanded')) === 'true');
-await page.screenshot({ path: '/tmp/opencode/shots/taskbar_start_menu.png' });
+await page.screenshot({ path: testInfo.outputPath('taskbar_start_menu.png') });
 
 // 3. Close on outside click and Escape
 await page.mouse.click(720, 120);
@@ -61,7 +61,7 @@ check('start menu closes after launching app', (await page.locator('.Taskbar_Sta
 check('Note opens from start menu (status OPEN)', (await statusOf('#Note_App')) === 'OPEN');
 check('taskbar shows only Note entry', (await entryIds()).join(',') === 'Note', JSON.stringify(await entryIds()));
 check('Note entry is highlighted as focused', (await activeIds()).join(',') === 'Note', JSON.stringify(await activeIds()));
-await page.screenshot({ path: '/tmp/opencode/shots/taskbar_note_open.png' });
+await page.screenshot({ path: testInfo.outputPath('taskbar_note_open.png') });
 
 // Outside click on an app title bar (which stops propagation) still closes Start menu
 await page.click('.Taskbar_Start_Button');
@@ -123,7 +123,7 @@ await page.waitForTimeout(500);
 check('no entries after closing all apps', (await entryIds()).length === 0, JSON.stringify(await entryIds()));
 check('no highlight after closing last app', (await activeIds()).length === 0, JSON.stringify(await activeIds()));
 check('empty middle text returns', (await page.locator('.Taskbar_Applications_Empty').innerText()) === 'No open applications');
-check('start menu still lists all three apps', (await (async () => { await page.click('.Taskbar_Start_Button'); const c = await page.locator('.Taskbar_Start_Menu_Item').count(); await page.keyboard.press('Escape'); return c; })()) === 3);
+check('start menu still lists all four apps', (await (async () => { await page.click('.Taskbar_Start_Button'); const c = await page.locator('.Taskbar_Start_Menu_Item').count(); await page.keyboard.press('Escape'); return c; })()) === 4);
 
 // 11. Contact opens from Start menu too
 await page.click('.Taskbar_Start_Button');

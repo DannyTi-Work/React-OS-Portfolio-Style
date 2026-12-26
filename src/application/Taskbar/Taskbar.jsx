@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useOS } from "../../context/OSContext.jsx";
+import { formatDateTime } from "../../util/formatDateTime.js";
 import "./Taskbar.css";
 
 const DannyOS_SVG = "./Assets/SVG/OS_Icon.svg";
@@ -42,12 +43,6 @@ const Taskbar = () => {
             document.removeEventListener("keydown", handleKeyDown);
         };
     }, [isStartMenuOpen]);
-
-    const formatDateTime = (value) => {
-        const date = value.toLocaleDateString("en-GB");
-        const time = value.toLocaleTimeString("en-GB");
-        return [date, time];
-    };
 
     const [date, time] = formatDateTime(dateTime);
 

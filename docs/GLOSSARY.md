@@ -51,3 +51,19 @@ _Avoid_: Preview mode, view mode
 **Edit mode**:
 The view of a **Note** in which its title and content can be changed; changes save automatically.
 _Avoid_: Write mode, composer
+
+**Project Timeline**:
+The Application showing the project **Roadmap** alongside its GitHub commit history, ten commits per page.
+_Avoid_: Git log app, changelog
+
+**Roadmap**:
+The `💡 Ideal` and `✅ Todo List` sections of the project README, shown as a read-only checklist inside the **Project Timeline**.
+_Avoid_: Backlog, plan
+
+**Timeline Snapshot**:
+The bundled fallback data for the **Project Timeline** — README roadmap plus the ten newest commits — used when live GitHub data is unavailable.
+_Avoid_: Cache, offline dump
+
+**Commit Entry**:
+One row in the **Project Timeline** commit list: date/time, commit message, and a short SHA link.
+_Avoid_: Log line, revision

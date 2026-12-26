@@ -17,18 +17,12 @@ import {
     getNoteImages,
     cleanupOrphanImages,
 } from "../../database/Note_DB/Note_DB_Controller.js";
+import { formatDateTimeLabel } from "../../util/formatDateTime.js";
 
 import "./Note.css";
 
 const APPLICATION_NAME = "Note";
 const SAVE_DEBOUNCE_MS = 450;
-
-function formatDateTime(timestamp) {
-    const date = new Date(timestamp);
-    const datePart = date.toLocaleDateString("en-GB");
-    const timePart = date.toLocaleTimeString("en-GB");
-    return `[ ${datePart} | ${timePart} ]`;
-}
 
 function noteUrlTransform(url) {
     if (typeof url === "string" && url.startsWith("note-image:")) {
@@ -680,7 +674,7 @@ export const Note_App = forwardRef(
                                                     {note.title || "Untitled"}
                                                 </span>
                                                 <span className="Note_List_Date">
-                                                    {formatDateTime(note.updatedAt)}
+                                                    {formatDateTimeLabel(note.updatedAt)}
                                                 </span>
                                             </button>
                                         </li>
@@ -702,7 +696,7 @@ export const Note_App = forwardRef(
                             <>
                                 <div className="Note_Content_Toolbar">
                                     <span className="Note_Content_Date">
-                                        {formatDateTime(currentNote.updatedAt)}
+                                        {formatDateTimeLabel(currentNote.updatedAt)}
                                     </span>
                                     <button
                                         type="button"
