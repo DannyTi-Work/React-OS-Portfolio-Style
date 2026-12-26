@@ -4,9 +4,11 @@
 - `npm install` — install deps (`node_modules/` exists; rerun on dep change).
 - `npm run dev` — dev server (default `http://localhost:5173`; also in `.vscode/launch.json`).
 - `npm run build` then `npm run preview` — production verify (`dist/` is gitignored build output).
-- `npm run lint` — runs `eslint .`, but no eslint config file exists at root, so it currently fails. Do not trust lint until config is added.
+- `npm run lint` — ESLint 9 flat config (`eslint.config.js`); passes with 10 `react-hooks/exhaustive-deps` warnings (0 errors). Legacy `TEMP/` is ignored.
+- `npm test` — Playwright Test via `playwright.config.js`: builds, starts `vite preview` on `127.0.0.1:4173`, runs `tests/*.spec.js` (`note-full`, `note-edges`, `fixes`, `taskbar`; 51 taskbar checks + 82 note checks). Run `npx playwright install chromium` once if the browser is missing.
+- CI: `.github/workflows/ci.yml` runs `npm ci`, `npm run lint`, `npm run build`, `npx playwright install --with-deps chromium`, `npm test` on pushes/PRs to `main`.
 
-No test, typecheck, or formatter scripts. No CI workflows.
+No typecheck or formatter scripts.
 
 ## Architecture — WebOS window pattern
 - Entry: `index.html` → `src/main.jsx` → `src/Desktop.jsx` (mounts `OSProvider`, `Taskbar` + `*_Wrapper`s).
@@ -25,8 +27,10 @@ No test, typecheck, or formatter scripts. No CI workflows.
 
 ## Gotchas
 - No `vite.config.*` — Vite defaults apply.
+- If Vite fails after switching OSes with `Cannot find module @rollup/rollup-linux-x64-gnu` (or esbuild platform binary), `node_modules` came from Windows: remove `node_modules` and run `npm install`.
 - `src/context/ThemeContext.jsx` is empty — do not import/use it. Use `src/context/OSContext.jsx` (`useOS`) for shell/app registry state instead; `useControl` requires `useOS`, so all wrappers must sit under `OSProvider`.
 - `useControl` is called in `useWrapper`, `DraggableApp`, and `ResizableApp` (each takes `appId`); focus listeners use one stable `onClick_Focus` callback so minimize/close remove the exact listener that open added.
+- Hook logic in `src/hook/` must follow Rules of Hooks naming (e.g. `useDraggableApp`, `useResizableApp`, `useDraggableIcon`); ESLint enforces `react-hooks/rules-of-hooks`.
 - `Note_DB_Controller.js` opens the DB lazily via a cached promise; `DB_Initialize.js` no longer exists. Seed/welcome logic lives in `onupgradeneeded`.
 - `.Global_Application_Setting` matches inner classes by suffix: `[class$="_Title"]`, `[class$="_Display"]`, `[class$="_Name"]`, `[class$="_Action"]`. Never end an inner class name with `_Title` or `_Display` (use e.g. `Note_Read_Heading`, `Note_List_Label`), and use `data-*` attributes for state modifiers (e.g. Note uses `data-sidebar-hidden="true"`) instead of appending another class that breaks the `_Display` suffix.
 - `react-markdown` v10: unknown URL schemes (like `note-image:`) are stripped by `defaultUrlTransform`; pass a custom `urlTransform` to preserve them.

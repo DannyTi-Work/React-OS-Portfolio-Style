@@ -3,7 +3,7 @@ import {useEffect, useState} from "react";
 const SELECTOR_ICON_EXECUTABLE = `[id$="_Executable"]`;
 const SELECTOR_TASKBAR_CONTAINER = `.Taskbar_Container`;
 
-export function draggableIcon(componentRef) {
+export function useDraggableIcon(componentRef) {
     const [position, setPosition] = useState({x: 0, y: 0});
 
     useEffect(() => {
