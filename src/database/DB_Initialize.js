@@ -72,10 +72,21 @@ export default function DB_Initialize() {
         console.groupEnd()
     }
 
-    // addData("John Doe", "thanhan1100@gmail.com")
-    // readAllData()
+
+    /**
+     * Basic CRUB Function, demo how it work
+     */
+
+    addData("John Doe", "thanhan1100@gmail.com")
+    addData("Danny", "thanhan2200@gmail.com")
+    addData("Jimmy", "thanhan3300@gmail.com")
+    addData("Limmy", "thanhan3300@gmail.com")
+    readAllData()
     readDataById(1)
-    updateData(1, {name: "DannyTi", email: "thanhan1100@gmail.com"})
+    // updateData(1, { name: "DannyTi", email: "thanhan1100@gmail.com" })
+    // updateData(2, { name: "Limmy", email: "thanhan2200@gmail.com" })
+    // updateData(3, { name: "Jimmy", email: "thanhan3300@gmail.com" })
+    // deleteData(1)
 }
 
 /**
@@ -89,19 +100,19 @@ function addData(name, email) {
     request.onsuccess = (event) => {
         const db = event.target.result;
         const tx = db.transaction(DB_OBJECT_STORE, "readwrite");
-        const objStore = tx.objectStore(DB_OBJECT_STORE);
+        const obj = tx.objectStore(DB_OBJECT_STORE);
 
         const testUser = { name, email }
-        const addRequest = objStore.add(testUser)
+        const addRequest = obj.add(testUser)
 
         addRequest.onsuccess = () => {
-            console.group(`Successfully Added User`)
+            console.group(`CREATE_SUCCESS: Successfully Added User`)
             console.log({ ...testUser })
             console.groupEnd()
         }
 
         addRequest.onerror = (event) => {
-            console.group(`Error Adding User: `)
+            console.group(`CREATE_FAILED: Error Adding User`)
             console.error(event.target.errorCode)
             console.groupEnd()
         }
@@ -114,22 +125,22 @@ function readAllData() {
     request.onsuccess = (event) => {
         const db = event.target.result;
         const tx = db.transaction(DB_OBJECT_STORE, "readonly")
-        const objStore = tx.objectStore(DB_OBJECT_STORE)
+        const obj = tx.objectStore(DB_OBJECT_STORE)
 
-        const getRequest = objStore.getAll()
+        const getRequest = obj.getAll()
 
         getRequest.onsuccess = () => {
             if (getRequest.result) {
-                console.group(`Fetching All User Data: `)
+                console.group(`READ_ALL_SUCCESS: Fetching All User Data: `)
                 console.log(getRequest.result);
                 console.groupEnd();
             } else {
-                console.log(`No User Data In The Database`);
+                console.warn(`READ_ALL_SUCCESS: No User Data In The Database`);
             }
         }
 
         getRequest.onerror = (event) => {
-            console.group(`Error Retriveing User Data: `)
+            console.group(`READ_ALL_FAILED: Error Retriveing User Data: `)
             console.error(event.target.errorCode)
             console.groupEnd()
         }
@@ -142,21 +153,23 @@ function readDataById(id) {
     request.onsuccess = (event) => {
         const db = event.target.result
         const tx = db.transaction(DB_OBJECT_STORE, "readonly")
-        const objStore = tx.objectStore(DB_OBJECT_STORE)
+        const obj = tx.objectStore(DB_OBJECT_STORE)
 
-        const getRequest = objStore.get(id)
+        const getRequest = obj.get(id)
 
         getRequest.onsuccess = () => {
             // If the user is found...
             if (getRequest.result) {
-                console.group(`User ID ${id} Found: `)
+                console.group(`READ_ID_SUCCESS: User ID ${id} Found`)
                 console.log(getRequest.result)
                 console.groupEnd()
+            } else {
+                console.warn(`READ_ID_SUCCESS: No User Found`)
             }
         }
 
         getRequest.onerror = (event) => {
-            console.group(`Error Code: `)
+            console.group(`READ_ID_FAILED: Error Code`)
             console.error(event.target.errorCode)
             console.groupEnd()
         }
@@ -169,27 +182,27 @@ function updateData(id, updateData) {
     request.onsuccess = (event) => {
         const db = event.target.result;
         const tx = db.transaction(DB_OBJECT_STORE, "readwrite")
-        const objStore = tx.objectStore(DB_OBJECT_STORE)
+        const obj = tx.objectStore(DB_OBJECT_STORE)
 
         //* Get Request
-        const getRequest = objStore.get(id)
+        const getRequest = obj.get(id)
         getRequest.onsuccess = (event) => {
             const data = event.target.result;
-            console.group(`Before Updating User: `);
-            console.log({...data});
+            console.group(`UPDATE_ACTION: Get User Data Before Updating User: `);
+            console.log({ ...data });
             console.groupEnd();
 
             //* Update Request
-            const updateRequest = objStore.put({id: id, ...updateData})
+            const updateRequest = obj.put({ id: id, ...updateData })
             updateRequest.onsuccess = () => {
-                console.group(`After User Updated`)
-                console.log({id: id, ...updateData})
+                console.group(`UPDATE_SUCCESS: After User Updated`)
+                console.log({ id: id, ...updateData })
                 console.groupEnd()
             }
 
             updateRequest.onerror = (event) => {
-                console.group(`Update Failed`)
-                console.log(event.target.errorCode)
+                console.group(`UPDATE_FAILED: Update Failed`)
+                console.error(event.target.errorCode)
                 console.groupEnd()
             }
         }
@@ -198,5 +211,42 @@ function updateData(id, updateData) {
 }
 
 function deleteData(id) {
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
 
+    request.onsuccess = (event) => {
+        const db = event.target.result;
+        const tx = db.transaction(DB_OBJECT_STORE, "readwrite")
+        const obj = tx.objectStore(DB_OBJECT_STORE)
+
+        const getRequest = obj.get(id)
+        getRequest.onsuccess = () => {
+            console.group(`DELETE_ACTION: Found User ID `)
+            console.log(getRequest.result)
+            console.groupEnd()
+
+            // getRequest.onerror = () => {
+            //     console.group(`DELETE_ACTION: User ID: ${id} is not found`)
+            //     console.log(event.target.errorCode)
+            //     console.groupEnd()
+            // }
+
+            const deleteRequest = obj.delete(id)
+            deleteRequest.onsuccess = () => {
+                console.group(`DELETE_SUCCESS: Successfuly deleted user ${id}`)
+                console.log(deleteRequest.result)
+                console.groupEnd()
+            }
+
+            deleteRequest.onerror = () => {
+                console.group(`DELETE_SUCCESS: Successfuly deleted user ${id}`)
+                console.log(deleteRequest.result)
+                console.groupEnd()
+            }
+        }
+    }
+
+    // On error
+    request.onerror = () => {
+
+    }
 }

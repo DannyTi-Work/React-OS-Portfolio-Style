@@ -31,7 +31,10 @@ export function useSaveRect() {
         const {rectDimension} = RectGetter(componentRef);
 
         if (rectDimension === null) {
-            // If there are no value in sessionStorage
+            /**
+             * If there are no value in sessionStorage,
+             * We will get component dimension and load again
+             */
             RectSetter(componentRef);
             RectLoader(componentRef);
         } else if (componentRef.current.getAttribute(CONTROL_DIMENSION_DATA) === CONTROL_DIMENSION_MAXIMIZE) {
