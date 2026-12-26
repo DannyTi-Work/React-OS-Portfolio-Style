@@ -8,7 +8,7 @@
 
 ## CI
 - `.github/workflows/ci.yml` runs on pushes/PRs to `main`: `npm ci` → `npm run lint` → `npm run build` → `npx playwright install --with-deps chromium` → `npm test`.
-- **Status:** the workflow file is prepared in the working tree but currently **untracked** on `main` because the saved tokens lack `workflow` scope. Commit/push it via GitHub Desktop or add it in the GitHub web UI to activate CI. Tracked in `.ai-memory/PENDING.md`.
+- **Status:** active on `main` — the workflow file is tracked and runs on pushes/PRs. Editing `.github/workflows/*` still requires a token with `workflow` scope (see GitHub auth above); a workflow-scoped token is saved in OpenChamber's project secret store as `GITHUB_WORKFLOW_TOKEN`.
 
 ## Local checks
 - `npm run lint` — ESLint 9 flat config (`eslint.config.js`): currently 0 errors, 10 `react-hooks/exhaustive-deps` warnings.
