@@ -3,6 +3,25 @@ import { APPLICATIONS } from "../application/applications.js";
 
 const OSContext = createContext(null);
 
+function findNextFocusedApp(excludedAppId) {
+    let nextFocusedId = null;
+    let highestZIndex = -Infinity;
+
+    APPLICATIONS.forEach(({ id }) => {
+        if (id === excludedAppId) return;
+        const element = document.getElementById(`${id}_App`);
+        if (!element || element.getAttribute("app-control-status") !== "OPEN") return;
+
+        const zIndex = parseInt(window.getComputedStyle(element).zIndex, 10) || 0;
+        if (zIndex > highestZIndex) {
+            highestZIndex = zIndex;
+            nextFocusedId = id;
+        }
+    });
+
+    return nextFocusedId;
+}
+
 export function OSProvider({ children }) {
     const controllersRef = useRef(new Map());
     const [openAppIds, setOpenAppIds] = useState([]);
@@ -31,7 +50,9 @@ export function OSProvider({ children }) {
     }, []);
 
     const clearFocusedApp = useCallback((appId) => {
-        setFocusedAppId((current) => (current === appId ? null : current));
+        setFocusedAppId((current) => (
+            current === appId ? findNextFocusedApp(appId) : current
+        ));
     }, []);
 
     const activateApp = useCallback((appId) => {

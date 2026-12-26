@@ -34,11 +34,11 @@ const Taskbar = () => {
             }
         };
 
-        document.addEventListener("mousedown", handleMouseDown);
+        document.addEventListener("mousedown", handleMouseDown, true);
         document.addEventListener("keydown", handleKeyDown);
 
         return () => {
-            document.removeEventListener("mousedown", handleMouseDown);
+            document.removeEventListener("mousedown", handleMouseDown, true);
             document.removeEventListener("keydown", handleKeyDown);
         };
     }, [isStartMenuOpen]);

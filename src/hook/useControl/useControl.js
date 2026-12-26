@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useOS } from "../../context/OSContext.jsx";
 
 import { FocusFunction } from "./onFocus/FocusFunction.js";
@@ -22,7 +22,8 @@ const CONTROL_STATUS_MINIMIZE = "MINIMIZE";
  */
 export function useControl(componentRef, appId) {
     const [isMounted, setIsMounted] = useState(false);
-    const { reportAppFocused, clearFocusedApp } = useOS();
+    const closeTimerRef = useRef(null);
+    const { reportAppFocused, clearFocusedApp, setAppOpen } = useOS();
 
     const onFocus = useCallback(() => {
         if (appId != null) reportAppFocused(appId);
@@ -31,14 +32,22 @@ export function useControl(componentRef, appId) {
     // Control Function
     const { onClick_Focus } = FocusFunction(componentRef, onFocus);
     const { onClick_Maximize } = MaximizeFunction(componentRef);
-    const { onClick_Open } = OpenFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_OPEN, onClick_Focus)
-    const { onClick_Close } = CloseFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_CLOSE, onClick_Focus)
+    const { onClick_Open } = OpenFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_OPEN, onClick_Focus, closeTimerRef)
+    const { onClick_Close } = CloseFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_CLOSE, onClick_Focus, closeTimerRef)
     const { onClick_Minimize } = MinimizeFunction(componentRef, setIsMounted, CONTROL_STATUS_DATA, CONTROL_STATUS_MINIMIZE, onClick_Focus)
 
+    const handleOpen = useCallback((...args) => {
+        if (appId != null) setAppOpen(appId, true);
+        onClick_Open(...args);
+    }, [appId, setAppOpen, onClick_Open]);
+
     const handleClose = useCallback((...args) => {
-        if (appId != null) clearFocusedApp(appId);
+        if (appId != null) {
+            clearFocusedApp(appId);
+            setAppOpen(appId, false);
+        }
         onClick_Close(...args);
-    }, [appId, clearFocusedApp, onClick_Close]);
+    }, [appId, clearFocusedApp, setAppOpen, onClick_Close]);
 
     const handleMinimize = useCallback((...args) => {
         if (appId != null) clearFocusedApp(appId);
@@ -47,7 +56,7 @@ export function useControl(componentRef, appId) {
 
     return {
         isMounted,
-        onClick_Open,
+        onClick_Open: handleOpen,
         onClick_Close: handleClose,
         onClick_Minimize: handleMinimize,
         onClick_Maximize,
