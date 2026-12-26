@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useMemo, useRef, useStat
 import { APPLICATIONS } from "../application/applications.js";
 
 const OSContext = createContext(null);
-const APP_ORDER = APPLICATIONS.map((application) => application.id);
 
 export function OSProvider({ children }) {
     const controllersRef = useRef(new Map());
@@ -41,14 +40,9 @@ export function OSProvider({ children }) {
         controller.activate();
     }, []);
 
-    const orderedOpenAppIds = useMemo(
-        () => APP_ORDER.filter((appId) => openAppIds.includes(appId)),
-        [openAppIds]
-    );
-
     const value = useMemo(() => ({
         applications: APPLICATIONS,
-        openAppIds: orderedOpenAppIds,
+        openAppIds,
         focusedAppId,
         registerApp,
         setAppOpen,
@@ -56,7 +50,7 @@ export function OSProvider({ children }) {
         clearFocusedApp,
         activateApp,
     }), [
-        orderedOpenAppIds,
+        openAppIds,
         focusedAppId,
         registerApp,
         setAppOpen,
