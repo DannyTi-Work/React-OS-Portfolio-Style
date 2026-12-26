@@ -1,7 +1,7 @@
 import path from "node:path";
 import { test, expect } from "@playwright/test";
 
-test("note: persistence, markdown, images, sidebar, delete", async ({ browser }) => {
+test("note: persistence, markdown, images, sidebar, delete", async ({ browser }, testInfo) => {
 
 const URL = process.env.APP_URL || 'http://127.0.0.1:4173/';
 const IMG_PATH = path.resolve("public/Assets/Image/Note/me.jpg");
@@ -58,7 +58,7 @@ let info = await dbInfo();
 check('DB version 2 with notes+noteImages stores', info.version === 2 && info.stores.includes('notes') && info.stores.includes('noteImages'), JSON.stringify({v: info.version, s: info.stores}));
 check('exactly one seeded note', info.notes.length === 1 && info.notes[0].title === 'Welcome');
 check('legacy TestUser store dropped', !info.stores.includes('TestUser'));
-await page.screenshot({ path: '/tmp/opencode/shots/01_welcome_read.png' });
+await page.screenshot({ path: testInfo.outputPath('01_welcome_read.png') });
 
 // 2. Create new note -> Edit mode title focused & selected
 await page.click('.Note_Sidebar_Toolbar button:has-text("+ New Note")');
@@ -82,7 +82,7 @@ check('note has 2 notes in DB', info.notes.length === 2);
 check('updatedAt > createdAt after save', mine && mine.updatedAt > mine.createdAt, JSON.stringify({c: mine?.createdAt, u: mine?.updatedAt}));
 const toolbarDate = await page.locator('.Note_Content_Date').innerText();
 check('toolbar shows date/time', /^\[ \d{2}\/\d{2}\/\d{4} \| \d{2}:\d{2}:\d{2} \]$/.test(toolbarDate), toolbarDate);
-await page.screenshot({ path: '/tmp/opencode/shots/02_new_note_edit.png' });
+await page.screenshot({ path: testInfo.outputPath('02_new_note_edit.png') });
 
 // 3. Toggle Read renders markdown
 await page.click('.Note_Content_Toolbar button:has-text("Read")');
@@ -92,7 +92,7 @@ check('Read mode shows bold', (await page.locator('.Note_Read strong').innerText
 check('Read mode link rendered with href and no forced new tab', (await page.locator('.Note_Read a').getAttribute('href')) === 'https://example.com' && (await page.locator('.Note_Read a').getAttribute('target')) === null);
 check('Read heading shows note title', (await page.locator('.Note_Read_Heading').innerText()) === 'My First Note');
 check('toolbar button now says Edit', (await page.locator('.Note_Content_Toolbar button').first().innerText()) === 'Edit');
-await page.screenshot({ path: '/tmp/opencode/shots/03_note_read.png' });
+await page.screenshot({ path: testInfo.outputPath('03_note_read.png') });
 
 // 4. Reload page => persistence
 await page.reload({ waitUntil: 'networkidle' });
@@ -124,7 +124,7 @@ await page.waitForFunction(() => {
 });
 const imgSrc = await page.locator('.Note_Read img.Note_Markdown_Image').getAttribute('src');
 check('image rendered from blob URL', imgSrc.startsWith('blob:'), imgSrc);
-await page.screenshot({ path: '/tmp/opencode/shots/04_note_with_image.png' });
+await page.screenshot({ path: testInfo.outputPath('04_note_with_image.png') });
 
 // 6. Temporarily removing image markdown must NOT sweep the image on save
 await page.click('.Note_Content_Toolbar button:has-text("Edit")');
@@ -164,7 +164,7 @@ const collapsedDisplayStyle = await page.evaluate(() => {
   return { paddingTop: parseFloat(cs.paddingTop), paddingLeft: parseFloat(cs.paddingLeft), cols: cs.gridTemplateColumns };
 });
 check('collapsed display keeps global _Display padding', collapsedDisplayStyle.paddingTop > 0 && collapsedDisplayStyle.paddingLeft > 0, JSON.stringify(collapsedDisplayStyle));
-await page.screenshot({ path: '/tmp/opencode/shots/05_sidebar_collapsed.png' });
+await page.screenshot({ path: testInfo.outputPath('05_sidebar_collapsed.png') });
 await page.click('.Note_Title_Action .action_sidebar');
 await page.waitForTimeout(150);
 check('sidebar restored', (await page.locator('.sidebar').count()) === 1);
@@ -179,7 +179,7 @@ await page.click('.Note_Sidebar_Toolbar button:has-text("Select")');
 await page.locator('.Note_Select_Checkbox').nth(0).check();
 await page.locator('.Note_Select_Checkbox').nth(1).check();
 check('delete count shows 2', (await page.locator('.Note_Sidebar_Toolbar button:has-text("Delete (2)")').count()) === 1);
-await page.screenshot({ path: '/tmp/opencode/shots/06_select_mode.png' });
+await page.screenshot({ path: testInfo.outputPath('06_select_mode.png') });
 // decline first
 let dialogMsg = '';
 page.once('dialog', async d => { dialogMsg = d.message(); await d.dismiss(); });
@@ -199,7 +199,7 @@ check('delete removes owned images', info.images.length === 0, JSON.stringify(in
 check('empty sidebar state shown', (await page.locator('.Note_List_Empty').innerText()) === 'No notes yet');
 check('empty content state shown', (await page.locator('.Note_Empty_State').innerText()).includes('No note selected'));
 check('exited select mode', (await page.locator('.Note_Select_Checkbox').count()) === 0 && (await page.locator('.Note_Sidebar_Toolbar button:has-text("Select")').count()) === 1);
-await page.screenshot({ path: '/tmp/opencode/shots/07_empty_state.png' });
+await page.screenshot({ path: testInfo.outputPath('07_empty_state.png') });
 
 // 9. Reload after deleting all => no re-seed
 await page.reload({ waitUntil: 'networkidle' });

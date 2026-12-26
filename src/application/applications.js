@@ -14,4 +14,9 @@ export const APPLICATIONS = [
         name: "Note",
         icon: "./Assets/Image/Icons/hewwo.png",
     },
+    {
+        id: "ProjectTimeline",
+        name: "Project Timeline",
+        icon: "./Assets/Image/Icons/raccoon_light.png",
+    },
 ];

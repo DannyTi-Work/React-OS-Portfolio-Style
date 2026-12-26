@@ -1,0 +1,256 @@
+@import "../../Desktop.css";
+
+/* == Custom Override Setting == */
+.Global_Executable_Setting {
+    &#ProjectTimeline_Executable {
+        /* Project Timeline Icon Position */
+        position: absolute;
+        top: 400px;
+        left: 25px;
+    }
+}
+
+.Global_Application_Setting {
+    color: white;
+    font-family: var(--font-family-Consolas), sans-serif;
+
+    &#ProjectTimeline_App {
+        /* == Project Timeline Setting == */
+        position: absolute;
+        top: 20%;
+        left: 20%;
+
+        /* Project Timeline Size */
+        width: 860px;
+        min-width: 760px;
+        height: min(640px, calc(75vh - 56px));
+        min-height: min(480px, calc(75vh - 56px));
+    }
+}
+
+.ProjectTimeline_Display {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(0, 1.35fr);
+    grid-template-rows: minmax(0, 1fr);
+    grid-column-gap: 1em;
+
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+
+    overflow: hidden;
+}
+
+.ProjectTimeline_Pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+.ProjectTimeline_Roadmap {
+    border: 2px solid var(--color-green-3);
+}
+
+.ProjectTimeline_Commits {
+    border: 2px solid var(--color-yellow-3);
+}
+
+.ProjectTimeline_Pane_Header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em;
+
+    padding: 0.6em 0.8em;
+    border-bottom: 1px solid var(--color-yellow-3);
+    flex-shrink: 0;
+}
+
+.ProjectTimeline_Roadmap .ProjectTimeline_Pane_Header {
+    border-bottom-color: var(--color-green-3);
+}
+
+.ProjectTimeline_Pane_Header h2 {
+    margin: 0;
+    font-family: var(--font-family-Stretch_Pro), sans-serif;
+    font-size: var(--font-size-small);
+    color: var(--color-white-9);
+}
+
+.ProjectTimeline_Source {
+    font-size: 0.78rem;
+    color: var(--color-white-5);
+    white-space: nowrap;
+}
+
+.ProjectTimeline_Roadmap_Body,
+.ProjectTimeline_Commits_Body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.ProjectTimeline_Roadmap_Body {
+    padding: 0.9em 1em;
+    line-height: 1.5;
+    scrollbar-color: var(--color-green-5) transparent;
+}
+
+.ProjectTimeline_Roadmap_Body > :first-child {
+    margin-top: 0;
+}
+
+.ProjectTimeline_Roadmap_Body h2 {
+    margin: 0.9em 0 0.35em;
+    font-family: var(--font-family-Stretch_Pro), sans-serif;
+    font-size: 1.05rem;
+    line-height: 1.3;
+}
+
+.ProjectTimeline_Roadmap_Body h3 {
+    margin: 0.85em 0 0.3em;
+    font-size: 0.98rem;
+    color: var(--color-white-8);
+}
+
+.ProjectTimeline_Roadmap_Body h4 {
+    margin: 0.75em 0 0.25em;
+    font-size: 0.92rem;
+    color: var(--color-white-7);
+}
+
+.ProjectTimeline_Roadmap_Body p {
+    margin: 0.35em 0;
+}
+
+.ProjectTimeline_Roadmap_Body ul {
+    margin: 0.3em 0 0.55em 1.35em;
+    list-style: disc;
+}
+
+.ProjectTimeline_Roadmap_Body ul ul {
+    margin-top: 0.15em;
+    margin-bottom: 0.15em;
+}
+
+.ProjectTimeline_Roadmap_Body li {
+    margin: 0.18em 0;
+}
+
+.ProjectTimeline_Roadmap_Body li:has(> input[type="checkbox"]),
+.ProjectTimeline_Roadmap_Body li:has(> p > input[type="checkbox"]) {
+    list-style: none;
+    margin-left: -1.35em;
+}
+
+.ProjectTimeline_Roadmap_Body input[type="checkbox"] {
+    margin-right: 0.5em;
+    accent-color: var(--color-green-5);
+    vertical-align: middle;
+}
+
+.ProjectTimeline_Roadmap_Body code {
+    padding: 0.05em 0.3em;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.12);
+    font-family: var(--font-family-Consolas), monospace;
+}
+
+.ProjectTimeline_Commits_Body {
+    padding: 0.5em 0.8em;
+    scrollbar-color: var(--color-yellow-5) transparent;
+}
+
+.ProjectTimeline_Commits_List {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ProjectTimeline_Commit_Entry {
+    padding: 0.65em 0.2em;
+    border-bottom: 1px solid rgba(182, 169, 25, 0.35);
+}
+
+.ProjectTimeline_Commit_Entry:last-child {
+    border-bottom: none;
+}
+
+.ProjectTimeline_Commit_Meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75em;
+}
+
+.ProjectTimeline_Commit_Date {
+    font-size: 0.78rem;
+    color: var(--color-white-5);
+    white-space: nowrap;
+}
+
+.ProjectTimeline_Commit_Sha {
+    font-size: 0.8rem;
+    color: var(--color-blue-8);
+    text-decoration: underline;
+    flex-shrink: 0;
+}
+
+.ProjectTimeline_Commit_Message {
+    margin: 0.3em 0 0;
+    font-size: 0.92rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ProjectTimeline_Pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6em;
+    flex-shrink: 0;
+    padding: 0.55em 0.8em;
+    border-top: 1px solid var(--color-yellow-3);
+}
+
+.ProjectTimeline_Page_Button {
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: white;
+    background-color: transparent;
+    border: 1px solid var(--color-blue-5);
+    padding: 0.35em 0.7em;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        opacity 150ms ease;
+
+    &:hover:not(:disabled) {
+        background-color: var(--color-blue-4);
+        border-color: var(--color-blue-7);
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+}
+
+.ProjectTimeline_Page_Indicator {
+    font-size: 0.82rem;
+    color: var(--color-white-6);
+    white-space: nowrap;
+}
+
+.ProjectTimeline_Status {
+    margin: 0.5em 0;
+    color: var(--color-white-5);
+    font-style: italic;
+}
