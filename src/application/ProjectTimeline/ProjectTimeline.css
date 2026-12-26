@@ -98,12 +98,11 @@
 .ProjectTimeline_Roadmap_Body {
     padding: 0.9em 1em;
     line-height: 1.5;
-    scrollbar-color: var(--color-green-5) transparent;
 }
 
 .ProjectTimeline_Roadmap_Body:focus-visible,
 .ProjectTimeline_Commits_Body:focus-visible {
-    outline: 2px solid var(--color-blue-6);
+    outline: 2px solid var(--application-focus-ring-color);
     outline-offset: -2px;
 }
 
@@ -169,7 +168,6 @@
 
 .ProjectTimeline_Commits_Body {
     padding: 0.5em 0.8em;
-    scrollbar-color: var(--color-yellow-5) transparent;
 }
 
 .ProjectTimeline_Commits_List {
@@ -180,7 +178,7 @@
 
 .ProjectTimeline_Commit_Entry {
     padding: 0.65em 0.2em;
-    border-bottom: 1px solid rgba(182, 169, 25, 0.35);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-yellow-3) 35%, transparent);
 }
 
 .ProjectTimeline_Commit_Entry:last-child {
@@ -202,7 +200,6 @@
 
 .ProjectTimeline_Commit_Sha {
     font-size: 0.8rem;
-    color: var(--color-blue-8);
     text-decoration: underline;
     flex-shrink: 0;
 }
@@ -230,7 +227,7 @@
     font-size: 0.9rem;
     color: white;
     background-color: transparent;
-    border: 1px solid var(--color-blue-5);
+    border: 1px solid var(--application-accent-color);
     padding: 0.35em 0.7em;
     cursor: pointer;
     transition:
@@ -239,8 +236,8 @@
         opacity 150ms ease;
 
     &:hover:not(:disabled) {
-        background-color: var(--color-blue-4);
-        border-color: var(--color-blue-7);
+        background-color: var(--application-control-hover-bg);
+        border-color: var(--application-control-hover-border);
     }
 
     &:disabled {

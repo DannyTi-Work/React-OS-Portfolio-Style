@@ -2,8 +2,17 @@
     /* == Color Setting == */
     /* Accent */
     --application-accent-color: var(--color-blue-5);
-    --application-accent-scrollbar-color: var(--color-blue-5);
     --application-accent-hover-color: var(--color-blue-1);
+
+    /* Shared interaction states (single owner for every app) */
+    --application-control-hover-bg: var(--color-blue-4);
+    --application-control-hover-border: var(--color-blue-7);
+    --application-focus-ring-color: var(--color-blue-7);
+    --application-link-color: var(--color-blue-8);
+    --application-link-hover-color: var(--color-blue-9);
+
+    /* Neutral scrollbar thumb so it never reads as part of a colored window frame */
+    --application-scrollbar-thumb-color: rgba(255, 255, 255, 0.32);
 }
 
 .Global_Application_Setting {
@@ -34,6 +43,27 @@
     /* Default Font */
     color: white;
     font-family: var(--font-family-Consolas), sans-serif;
+    scrollbar-color: var(--application-scrollbar-thumb-color) transparent;
+
+    /* Default Links */
+    a {
+        color: var(--application-link-color);
+
+        &:visited {
+            color: var(--application-link-color);
+        }
+
+        &:hover {
+            color: var(--application-link-hover-color);
+        }
+    }
+
+    /* Default Keyboard Focus Ring */
+    button:focus-visible,
+    a:focus-visible {
+        outline: 2px solid var(--application-focus-ring-color);
+        outline-offset: 2px;
+    }
 
     /* Default Container */
     display: flex;
@@ -128,24 +158,6 @@
 
         overflow-y: scroll;
         overflow-x: hidden;
-
-        &::-webkit-scrollbar {
-            width: 1em;
-        }
-
-        /* Remove any space around the scrollbar */
-        &::-webkit-scrollbar-track {
-            /* Use transparent background with some padding */
-            background: transparent;
-        }
-
-        /* Ensure the thumb fills the entire width */
-        &::-webkit-scrollbar-thumb {
-            background: var(--application-accent-scrollbar-color);
-
-            /* Create padding effect with smaller thumb */
-            border: 6px solid transparent;
-            background-clip: content-box;
-        }
+        scrollbar-width: thin;
     }
 }

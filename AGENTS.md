@@ -5,7 +5,7 @@
 - `npm run dev` — dev server (default `http://localhost:5173`; also in `.vscode/launch.json`).
 - `npm run build` then `npm run preview` — production verify (`dist/` is gitignored build output).
 - `npm run lint` — ESLint 9 flat config (`eslint.config.js`); currently passes with 0 errors, 10 `react-hooks/exhaustive-deps` warnings.
-- `npm test` — Playwright Test via `playwright.config.js`: builds, starts `vite preview` on `127.0.0.1:4173`, runs `tests/*.spec.js` (5 spec files / 7 tests: note-full, note-edges, fixes, taskbar, project-timeline ×3; 168 checks). Run `npx playwright install chromium` once if the browser is missing.
+- `npm test` — Playwright Test via `playwright.config.js`: builds, starts `vite preview` on `127.0.0.1:4173`, runs `tests/*.spec.js` (6 spec files / 8 tests: note-full, note-edges, fixes, taskbar, project-timeline ×3, style-consistency; 212 checks). Run `npx playwright install chromium` once if the browser is missing.
 - `npm run smoke:live` — checks the deployed site serves the current Note + Taskbar bundle (currently expected to fail until Vercel is relinked).
 - CI: `.github/workflows/ci.yml` runs `npm ci`, lint, build, Playwright chromium install, `npm test` on pushes/PRs to `main`.
 
