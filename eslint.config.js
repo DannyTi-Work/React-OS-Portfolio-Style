@@ -4,7 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 
 export default [
-    { ignores: ["dist", "node_modules", "TEMP", "TEMP/**", "src/TEMP", "src/TEMP/**"] },
+    { ignores: ["dist", "node_modules", "src/TEMP", "src/TEMP/**"] },
     js.configs.recommended,
     {
         files: ["**/*.{js,jsx,mjs}"],

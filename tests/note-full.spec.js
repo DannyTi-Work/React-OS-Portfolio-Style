@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 test("note: persistence, markdown, images, sidebar, delete", async ({ browser }, testInfo) => {
 
 const URL = process.env.APP_URL || 'http://127.0.0.1:4173/';
-const IMG_PATH = path.resolve("public/Assets/Image/Note/me.jpg");
+const IMG_PATH = path.resolve("tests/fixtures/me.jpg");
 
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await context.newPage();

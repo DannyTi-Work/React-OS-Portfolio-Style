@@ -135,8 +135,8 @@ dist
 .yarn/install-state.gz
 .pnp.*
 
-#TEMP FILE
-./src/TEMP
+# Local scratch files
+src/TEMP/
 .idea/
 idea/workspace.xml
 # AI memory (local-only context, not tracked)

@@ -6,7 +6,7 @@ import fs from 'fs';
 test("note: drafts, visibility flush, rect clamp, image batch validation", async ({ browser }) => {
 
 const URL = process.env.APP_URL || 'http://127.0.0.1:4173/';
-const IMG_PATH = path.resolve("public/Assets/Image/Note/me.jpg");
+const IMG_PATH = path.resolve("tests/fixtures/me.jpg");
 const TXT_PATH = path.join(os.tmpdir(), "danny-os-not-image.txt");
 const BIG_PATH = path.join(os.tmpdir(), "danny-os-big-image.png");
 fs.writeFileSync(TXT_PATH, 'not an image');

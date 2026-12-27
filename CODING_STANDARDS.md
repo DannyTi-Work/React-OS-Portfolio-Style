@@ -9,4 +9,4 @@ Mechanical correctness/style is enforced by `npm run lint`, `npm run build`, and
 - **Hook naming:** any helper that calls React hooks must start with `use` and only be called unconditionally (`useDraggableApp`, `useResizableApp`, `useDraggableIcon`); ESLint enforces this.
 - **Tests are part of the change:** new/changed behavior needs coverage in `tests/*.spec.js` (Playwright Test via `npm test`). Keep tests portable: repo- or `os.tmpdir()`-relative fixtures; no machine-specific absolute paths; let `playwright.config.js` manage the preview server lifecycle.
 - **Docs move with code:** architecture/behavior changes update `docs/ARCHITECTURE.md` and the relevant `docs/specs/*.md`; domain vocabulary updates `docs/GLOSSARY.md`; decisions with real trade-offs get an ADR in `docs/adr/`. A stale doc line is a review finding (review checks AGENTS.md/ARCHITECTURE.md against the diff).
-- **Boundaries:** no imports from `TEMP/` or `dist/`; no CSS Modules or Tailwind; no `ThemeContext` (use `OSContext` for shell state).
+- **Boundaries:** no imports from `dist/`; no CSS Modules or Tailwind; use `OSContext` for shell state.
