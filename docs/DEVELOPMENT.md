@@ -24,7 +24,7 @@ This repo lives on a shared drive (`/mnt/D_DRIVE`). If Vite fails with `Cannot f
 
 ## Deployment (live)
 - **Vercel project:** `react-os-portfolio-style` under team `danny-s-team7` (project id `prj_dXacWacZDZsDoRTzzAJCbSFhVTSc`), Git-connected to `DannyTi-Work/React-OS-Portfolio-Style`, production branch `main`, Vite preset, build `npm run build`, output `dist`. No `vercel.json` needed.
-- **Live URL:** https://react-os-portfolio-style.vercel.app/ — verified 2026-12-26 on `main` `16510df` (deployment `dpl_AXsqVzuicKL5XaUxmtP6tQxEu2Wj`, state READY, bundle `/assets/index-SWYiyUb8.js`).
-- **Verification:** `npm run smoke:live` passed at the 2026-12-26 deploy; current suite counts live in `docs/DEVELOPMENT.md`.
+- **Live URL:** https://react-os-portfolio-style.vercel.app/ — verified 2026-12-27 on `main` `e3d70bb` (deployment `dpl_HDoczBuDNwFDXZP2fiJHUrPSqSH1`, state READY, bundle `/assets/index-CxRk_XML.js`).
+- **Verification:** 2026-12-27 post-merge: `npm run smoke:live` passed (Project List bundle served), and `APP_URL=https://react-os-portfolio-style.vercel.app/ npx playwright test` passed 10 tests / 258 checks against the live deploy; main CI workflow passed.
 - **Vercel CLI / MCP:** `~/.local/bin/vercel` (v69.10.0), logged in as `dannyti-work`; `vercel project ls` shows `react-os-portfolio-style`. Vercel MCP tools are also available.
 - **Legacy domain:** https://os-portfolio-style.vercel.app/ belongs to the old Vercel project and still serves the legacy build (`/assets/index-CPJKCJUD.js`); it is not connected to this repo. Use the new URL unless the old project/domain is migrated separately.

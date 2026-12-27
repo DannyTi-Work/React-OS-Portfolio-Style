@@ -1,12 +1,12 @@
 # Project List — milestone spec
 
-> **Status:** Implemented on branch `24-project-list` (2026-12-27); 10 tests / 258 checks passing locally, lint 0 errors, build passing. Live deploy verification pending merge.
+> **Status:** Merged to `main` via PR #9 (merge commit `e3d70bb`, 2026-12-27); 10 tests / 258 checks passing locally and against the live deploy, lint 0 errors, build passing. Live Vercel deploy verified 2026-12-27 (deployment `dpl_HDoczBuDNwFDXZP2fiJHUrPSqSH1`, bundle `/assets/index-CxRk_XML.js`).
 >
 > **Decisions:** this session's recommended next milestone; all defaults chosen in goal mode (live-first public GitHub data with a private-project snapshot merge).
 
 ## Direction
 
-- **Active project:** `react_os_portfolio_style` (React 19 + Vite 6), branch `24-project-list`.
+- **Active project:** `react_os_portfolio_style` (React 19 + Vite 6); shipped on `main` (PR #9).
 - **Priority lens:** visitor-ready portfolio first.
 - **Scope:** one new Application, **Project List**, with two tabs: **Projects** and **Skills**.
 - **Size:** focused, mergeable increment (one branch/PR).
