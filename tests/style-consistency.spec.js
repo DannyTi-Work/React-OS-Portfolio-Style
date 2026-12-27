@@ -47,6 +47,7 @@ const T = await page.evaluate(() => {
     scrollbar: probe('scrollbarColor', 'var(--application-scrollbar-thumb-color) transparent'),
     expectedScrollbar: `${scrollbarThumb} rgba(0, 0, 0, 0)`,
     emailTint: probe('backgroundColor', 'color-mix(in srgb, var(--application-accent-color) 16%, transparent)'),
+    tabActiveTint: probe('backgroundColor', 'color-mix(in srgb, var(--application-accent-color) 25%, transparent)'),
     taskbarActiveTint: probe('backgroundColor', 'color-mix(in srgb, var(--taskbar-accent-color) 25%, transparent)'),
     taskbarMenuTint: probe('backgroundColor', 'color-mix(in srgb, var(--taskbar-accent-color) 22%, transparent)'),
     noteActiveTint: probe('backgroundColor', 'color-mix(in srgb, var(--color-green-5) 16%, transparent)'),
@@ -67,7 +68,7 @@ async function openFromStart(appId) {
 }
 
 // 1. Desktop icon hover outline keeps its distance from the label text and uses OS label type
-const ICONS = ['Introduction_Executable', 'Contact_Executable', 'Note_Executable', 'ProjectTimeline_Executable'];
+const ICONS = ['Introduction_Executable', 'Contact_Executable', 'Note_Executable', 'ProjectTimeline_Executable', 'ProjectList_Executable'];
 const labelFonts = await page.evaluate(() => [...document.querySelectorAll('.Global_Executable_Setting p')].map(p => getComputedStyle(p).fontFamily));
 check('desktop icon labels use the Consolas stack', labelFonts.every(f => f.includes('Consolas')), JSON.stringify(labelFonts));
 for (const id of ICONS) {
@@ -309,6 +310,52 @@ await ctx.close();
       JSON.stringify(f));
   }
   await ctx3.close();
+}
+
+// 5b. Project List: neutral scroll region, focus ring, accessible tabs
+{
+  const ctxList = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const pageList = await ctxList.newPage();
+  await pageList.goto(URL, { waitUntil: 'networkidle' });
+  await pageList.click('.Taskbar_Start_Button');
+  await pageList.click('.Taskbar_Start_Menu_Item[data-app-id="ProjectList"]');
+  await pageList.waitForSelector('#ProjectList_App');
+  await pageList.waitForSelector('.ProjectList_Scroll');
+  await pageList.waitForSelector('.ProjectList_Project_Card');
+  const listInfo = await pageList.evaluate(() => {
+    const scroll = document.querySelector('.ProjectList_Scroll');
+    const cs = getComputedStyle(scroll);
+    const activeTab = document.querySelector('#ProjectList_Tab_Projects');
+    const tabCs = getComputedStyle(activeTab);
+    const link = document.querySelector('.ProjectList_Link');
+    return {
+      scrollColor: cs.scrollbarColor,
+      scrollWidth: cs.scrollbarWidth,
+      scrollTab: scroll.tabIndex,
+      activeTabBorder: tabCs.borderColor,
+      activeTabBg: tabCs.backgroundColor,
+      linkColor: getComputedStyle(link).color,
+      linkDeco: getComputedStyle(link).textDecorationLine,
+    };
+  });
+  check('Project List scroll region uses neutral thin scrollbar and is focusable', listInfo.scrollColor === T.scrollbar && listInfo.scrollWidth === 'thin' && listInfo.scrollTab === 0, JSON.stringify(listInfo));
+  check('Project List active tab uses yellow-5 border and accent tint', listInfo.activeTabBorder === T.yellow5 && listInfo.activeTabBg === T.tabActiveTint, JSON.stringify({ border: listInfo.activeTabBorder, bg: listInfo.activeTabBg }));
+  check('Project List links inherit shared link color', listInfo.linkColor === T.link && listInfo.linkDeco === 'none', JSON.stringify({ color: listInfo.linkColor, deco: listInfo.linkDeco }));
+  await pageList.keyboard.press('Tab');
+  const listFocus = await pageList.evaluate(() => {
+    const read = (el) => { el.focus(); const cs = getComputedStyle(el); return { matches: el.matches(':focus-visible'), width: cs.outlineWidth, style: cs.outlineStyle, color: cs.outlineColor, offset: cs.outlineOffset }; };
+    return {
+      scroll: read(document.querySelector('.ProjectList_Scroll')),
+      tab: read(document.querySelector('#ProjectList_Tab_Projects')),
+    };
+  });
+  for (const name of ['scroll', 'tab']) {
+    const f = listFocus[name];
+    check(`Project List ${name} focus ring is 2px focus-ring token`,
+      f.matches && f.width === '2px' && f.style === 'solid' && f.color === T.focusRing && (name === 'scroll' ? f.offset === '-2px' : f.offset === '2px'),
+      JSON.stringify(f));
+  }
+  await ctxList.close();
 }
 
 // 6. Taskbar: keyboard focus rings and token-derived tints

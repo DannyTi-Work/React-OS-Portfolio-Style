@@ -5,6 +5,7 @@ import Introduction_Wrapper from "./application/Introduction/Introduction_Wrappe
 import Contact_Wrapper from "./application/Contact/Contact_Wrapper.jsx";
 import Note_Wrapper from "./application/Note/Note_Wrapper.jsx";
 import ProjectTimeline_Wrapper from "./application/ProjectTimeline/ProjectTimeline_Wrapper.jsx";
+import ProjectList_Wrapper from "./application/ProjectList/ProjectList_Wrapper.jsx";
 import { OSProvider } from "./context/OSContext.jsx";
 
 
@@ -19,6 +20,7 @@ export default function Desktop() {
                 <Contact_Wrapper />
                 <Note_Wrapper/>
                 <ProjectTimeline_Wrapper />
+                <ProjectList_Wrapper />
             </div>
         </OSProvider>
     )

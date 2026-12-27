@@ -77,7 +77,7 @@ test("project timeline: snapshot fallback renders roadmap, 10 commits, 1/1 disab
         const texts = await page.locator(".Taskbar_Start_Menu_Item").evaluateAll((els) => els.map((el) => el.dataset.appId));
         await page.keyboard.press("Escape");
         return texts.join(",");
-    })()) === "Introduction,Contact,Note,ProjectTimeline");
+    })()) === "Introduction,Contact,Note,ProjectTimeline,ProjectList");
     check("taskbar shows ProjectTimeline entry active", (await page.locator(".Taskbar_Application_Entry[data-app-id='ProjectTimeline']").count()) === 1 && (await page.locator(".Taskbar_Application_Entry_Active[data-app-id='ProjectTimeline']").count()) === 1);
 
     const scrollPanes = await page.locator(".ProjectTimeline_Roadmap_Body, .ProjectTimeline_Commits_Body").evaluateAll((panes) => panes.map((pane) => {

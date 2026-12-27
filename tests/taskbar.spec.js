@@ -35,9 +35,9 @@ await page.screenshot({ path: testInfo.outputPath('taskbar_initial.png') });
 await page.click('.Taskbar_Start_Button');
 await page.waitForSelector('.Taskbar_Start_Menu');
 const menuItems = await page.locator('.Taskbar_Start_Menu_Item').evaluateAll(els => els.map(el => ({ id: el.dataset.appId, text: el.innerText.trim() })));
-check('start menu lists Introduction, Contact, Note, ProjectTimeline in order', menuItems.map(i => i.id).join(',') === 'Introduction,Contact,Note,ProjectTimeline', JSON.stringify(menuItems));
-check('start menu shows app names', menuItems[0].text === 'Introduction' && menuItems[1].text === 'Contact Me' && menuItems[2].text === 'Note' && menuItems[3].text === 'Project Timeline', JSON.stringify(menuItems));
-const menuIconsOk = await page.locator('.Taskbar_Start_Menu_Item img').evaluateAll(imgs => imgs.length === 4 && imgs.every(img => img.complete && img.naturalWidth > 0));
+check('start menu lists Introduction, Contact, Note, ProjectTimeline, ProjectList in order', menuItems.map(i => i.id).join(',') === 'Introduction,Contact,Note,ProjectTimeline,ProjectList', JSON.stringify(menuItems));
+check('start menu shows app names', menuItems[0].text === 'Introduction' && menuItems[1].text === 'Contact Me' && menuItems[2].text === 'Note' && menuItems[3].text === 'Project Timeline' && menuItems[4].text === 'Project List', JSON.stringify(menuItems));
+const menuIconsOk = await page.locator('.Taskbar_Start_Menu_Item img').evaluateAll(imgs => imgs.length === 5 && imgs.every(img => img.complete && img.naturalWidth > 0));
 check('start menu icons rendered', menuIconsOk);
 check('start button aria-expanded true', (await page.locator('.Taskbar_Start_Button').getAttribute('aria-expanded')) === 'true');
 await page.screenshot({ path: testInfo.outputPath('taskbar_start_menu.png') });
@@ -123,7 +123,7 @@ await page.waitForTimeout(500);
 check('no entries after closing all apps', (await entryIds()).length === 0, JSON.stringify(await entryIds()));
 check('no highlight after closing last app', (await activeIds()).length === 0, JSON.stringify(await activeIds()));
 check('empty middle text returns', (await page.locator('.Taskbar_Applications_Empty').innerText()) === 'No open applications');
-check('start menu still lists all four apps', (await (async () => { await page.click('.Taskbar_Start_Button'); const c = await page.locator('.Taskbar_Start_Menu_Item').count(); await page.keyboard.press('Escape'); return c; })()) === 4);
+check('start menu still lists all five apps', (await (async () => { await page.click('.Taskbar_Start_Button'); const c = await page.locator('.Taskbar_Start_Menu_Item').count(); await page.keyboard.press('Escape'); return c; })()) === 5);
 
 // 11. Contact opens from Start menu too
 await page.click('.Taskbar_Start_Button');

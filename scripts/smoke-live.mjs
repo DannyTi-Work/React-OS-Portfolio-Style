@@ -1,5 +1,5 @@
 const LIVE_URL = process.env.LIVE_URL || "https://react-os-portfolio-style.vercel.app/";
-const REQUIRED_MARKERS = ["DannyOS_Note_Draft", "Taskbar_Start_Menu", "No open applications"];
+const REQUIRED_MARKERS = ["DannyOS_Note_Draft", "Taskbar_Start_Menu", "No open applications", "ProjectList_Project_Card"];
 const OLD_PLACEHOLDER = "Opened app will show here";
 
 async function main() {
@@ -45,7 +45,7 @@ async function main() {
         );
     }
 
-    console.log("Live site is serving the current Note + Taskbar build.");
+    console.log("Live site is serving the current Note + Taskbar + Project List build.");
 }
 
 main().catch((error) => {

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "playwright test",
     "smoke:live": "node scripts/smoke-live.mjs",
-    "sync:timeline": "node scripts/sync-timeline-snapshot.mjs"
+    "sync:timeline": "node scripts/sync-timeline-snapshot.mjs",
+    "sync:projects": "node scripts/sync-project-list-snapshot.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",
